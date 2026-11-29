@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Colleges · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <h1 class="h3 fw-semibold mb-4">Colleges</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col">College</th>
+                            <th scope="col">Location</th>
+                            <th scope="col">Labs</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${colleges}">
+                            <td th:text="${c.name}">Example Institute of Technology</td>
+                            <td th:text="${c.location}">Hyderabad</td>
+                            <td th:text="${c.labCount}">3</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/labs/new(collegeId=${c.id})}">Add lab</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5 fw-semibold mb-3">Add a college</h2>
+                    <form th:action="@{/admin/colleges}" th:object="${form}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" th:field="*{name}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{name}">Enter the college's name.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" th:field="*{location}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('location')} ? 'is-invalid'" placeholder="Hyderabad">
+                            <div class="invalid-feedback" th:errors="*{location}">Enter the location.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add college</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

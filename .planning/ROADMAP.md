@@ -56,10 +56,15 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `BookingServiceTest` (14, with a fixed clock) and `StudentPagesTest` (10). 69 tests in total, all passing
 - [x] Checked by hand on MySQL: register, book, double-click (only one booking went through), cancel. The test data was removed afterwards.
 
-## Phase 5: Admin features
+## Phase 5: Admin features (done)
 
-- [ ] Booking requests with a status filter, plus approve and reject
-- [ ] Manage colleges, labs and slots, with validated forms (`LabForm`, `SlotForm`)
+- [x] Booking requests with a status filter and counts, plus approve and reject (locked like cancel, with a reject confirm dialog)
+- [x] Manage colleges, labs and slots, with validated forms (`CollegeForm`, `LabForm`, `SlotForm` with `@EndAfterStart`)
+- [x] New rules R10 (no approving after the slot starts) and R11 (no overlapping slots in a lab)
+- [x] `FieldRuleException`, so service rules show their message under the right form field
+- [x] `/admin` redirects to pending requests. The old `admin.html`, `admin-bookings.html` and `style.css` are removed.
+- [x] Tests: `AdminServiceTest` (13), `AdminPagesTest` (11), `EndAfterStartValidatorTest` (3), plus one more `BookingTest`. 96 tests in total, all passing
+- [x] Checked by hand on MySQL: approve, reject, deciding twice refused, the student sees the results, add a slot, and slot validation. The test data was removed afterwards.
 
 ## Phase 6: UI and errors
 

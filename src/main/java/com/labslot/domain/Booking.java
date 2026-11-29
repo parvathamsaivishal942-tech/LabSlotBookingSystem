@@ -88,9 +88,12 @@ public class Booking extends BaseEntity {
         return booking;
     }
 
-    /** PENDING → APPROVED. The seat was already taken when the booking was made. */
+    /** PENDING → APPROVED, only before the slot starts (R10). The seat was already taken when the booking was made. */
     public void approve(AppUser admin, LocalDateTime now) {
         requirePendingForAdmin(admin);
+        if (slot.hasStartedAt(now)) {
+            throw new BookingRuleException("This slot has already started, so the request can't be approved. Reject it instead.");
+        }
         status = BookingStatus.APPROVED;
         recordDecision(admin, now);
     }

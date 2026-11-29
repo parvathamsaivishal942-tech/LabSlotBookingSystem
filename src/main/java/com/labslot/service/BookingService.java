@@ -3,7 +3,9 @@ package com.labslot.service;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,7 @@ import com.labslot.domain.AppUser;
 import com.labslot.domain.Booking;
 import com.labslot.domain.BookingStatus;
 import com.labslot.domain.Slot;
+import com.labslot.dto.view.AdminBookingView;
 import com.labslot.dto.view.BookingView;
 import com.labslot.dto.view.StudentHomeView;
 import com.labslot.exception.BookingRuleException;
@@ -83,6 +86,53 @@ public class BookingService {
         slots.findByIdForUpdate(booking.getSlot().getId());
 
         booking.cancelByStudent(LocalDateTime.now(clock));                                    // R5
+    }
+
+    /** An admin approves a PENDING request before its slot starts (R10). The seat was taken at booking time. */
+    @Transactional
+    public void approve(Long adminId, Long bookingId) {
+        Booking booking = lockForDecision(bookingId);
+        booking.approve(loadAdmin(adminId), LocalDateTime.now(clock));
+    }
+
+    /** An admin rejects a PENDING request. The seat goes back exactly once (R5). */
+    @Transactional
+    public void reject(Long adminId, Long bookingId) {
+        Booking booking = lockForDecision(bookingId);
+        booking.reject(loadAdmin(adminId), LocalDateTime.now(clock));
+    }
+
+    /** Same lock order as cancel (D-22): booking row first, then its slot. */
+    private Booking lockForDecision(Long bookingId) {
+        Booking booking = bookings.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new NotFoundException("We couldn't find that booking request."));
+        slots.findByIdForUpdate(booking.getSlot().getId());
+        return booking;
+    }
+
+    private AppUser loadAdmin(Long adminId) {
+        return users.findById(adminId)
+                .orElseThrow(() -> new NotFoundException("We couldn't find your account."));
+    }
+
+    /** The admin's requests list. A null status means every status, newest first. */
+    @Transactional(readOnly = true)
+    public List<AdminBookingView> requests(BookingStatus status) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> rows = status == null
+                ? bookings.findAllByOrderByCreatedAtDesc()
+                : bookings.findByStatusOrderByCreatedAtAsc(status);
+        return rows.stream().map(b -> AdminBookingView.of(b, now)).toList();
+    }
+
+    /** How many requests have each status, for the filter tabs. */
+    @Transactional(readOnly = true)
+    public Map<BookingStatus, Long> requestCounts() {
+        Map<BookingStatus, Long> counts = new EnumMap<>(BookingStatus.class);
+        for (BookingStatus s : BookingStatus.values()) {
+            counts.put(s, bookings.countByStatus(s));
+        }
+        return counts;
     }
 
     /** All of a student's bookings: upcoming ones soonest first, then past ones most recent first. */

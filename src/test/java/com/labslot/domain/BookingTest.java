@@ -134,6 +134,22 @@ class BookingTest {
         assertThat(slot.getAvailableSeats()).isEqualTo(30);
     }
 
+    /** Rule R10: an admin can't approve a request once its slot has started, but can still reject it. */
+    @Test
+    void cannotApproveAfterTheSlotStartsButCanReject() {
+        Slot slot = slot(30);
+        Booking booking = Booking.pending(priya, slot, BEFORE_SLOT);
+
+        assertThatThrownBy(() -> booking.approve(admin, AFTER_START))
+                .isInstanceOf(BookingRuleException.class)
+                .hasMessageContaining("already started");
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);
+
+        booking.reject(admin, AFTER_START);
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.REJECTED);
+        assertThat(slot.getAvailableSeats()).isEqualTo(30);
+    }
+
     /** Decision D-12: no cancelling once the slot has started. */
     @Test
     void cannotCancelAfterTheSlotStarts() {

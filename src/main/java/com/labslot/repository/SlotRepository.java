@@ -1,6 +1,7 @@
 package com.labslot.repository;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,16 @@ public interface SlotRepository extends JpaRepository<Slot, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Slot s where s.id = :id")
     Optional<Slot> findByIdForUpdate(@Param("id") Long id);
+
+    /** Rule R11: would a new slot overlap an existing one in the same lab on the same day? */
+    @Query("""
+            select count(s) > 0 from Slot s
+            where s.lab.id = :labId and s.date = :date and s.startTime < :end and s.endTime > :start
+            """)
+    boolean existsOverlapping(@Param("labId") Long labId, @Param("date") LocalDate date,
+            @Param("start") LocalTime start, @Param("end") LocalTime end);
+
+    long countByLabIdAndDateGreaterThanEqual(Long labId, LocalDate from);
 
     /** Slots for one lab from a date onwards, earliest first. The service hides ones that already started. */
     @Query("select s from Slot s where s.lab.id = :labId and s.date >= :from order by s.date, s.startTime")

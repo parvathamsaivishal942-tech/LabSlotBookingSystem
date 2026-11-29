@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Booking requests · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <h1 class="h3 fw-semibold mb-0">Booking requests</h1>
+        <ul class="nav nav-pills">
+            <li class="nav-item" th:each="s : ${statuses}">
+                <a class="nav-link" th:classappend="${filter == s.name()} ? 'active'"
+                   th:attr="aria-current=${filter == s.name()} ? 'page'"
+                   th:href="@{/admin/bookings(status=${s.name()})}"
+                   th:text="|${#strings.capitalize(#strings.toLowerCase(s.name()))} (${counts.get(s)})|">Pending (3)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${filter == 'ALL'} ? 'active'"
+                   th:attr="aria-current=${filter == 'ALL'} ? 'page'"
+                   th:href="@{/admin/bookings(status='ALL')}">All</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(requests)}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Lab</th>
+                    <th scope="col">Slot</th>
+                    <th scope="col">Seats left</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${requests}">
+                    <td>
+                        <div th:text="${r.studentName}">Priya Sharma</div>
+                        <div class="text-muted small" th:text="${r.studentCollege}">CMR Engineering College</div>
+                    </td>
+                    <td>
+                        <div th:text="${r.labName}">Physics Lab</div>
+                        <div class="text-muted small" th:text="${r.collegeName}">Example Institute of Technology</div>
+                    </td>
+                    <td>
+                        <div th:text="${#temporals.format(r.date, 'EEE d MMM yyyy')}">Tue 9 Dec 2026</div>
+                        <div class="text-muted small"
+                             th:text="|${#temporals.format(r.startTime, 'HH:mm')} – ${#temporals.format(r.endTime, 'HH:mm')}|">09:00 – 11:00</div>
+                    </td>
+                    <td class="text-nowrap" th:text="|${r.availableSeats} of ${r.totalSeats}|">5 of 30</td>
+                    <td>
+                        <span th:replace="~{fragments/status-badge :: badge(${r.status})}"></span>
+                        <div class="text-muted small" th:if="${r.started and r.rejectable}">slot has started</div>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2" th:if="${r.rejectable}">
+                            <form th:if="${r.approvable}" th:action="@{/admin/bookings/{id}/approve(id=${r.id})}" method="post" class="m-0">
+                                <input type="hidden" name="status" th:value="${filter}">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#rejectModal"
+                                    th:data-action="@{/admin/bookings/{id}/reject(id=${r.id})}"
+                                    th:data-label="|${r.studentName}: ${r.labName}, ${#temporals.format(r.date, 'EEE d MMM')} at ${#temporals.format(r.startTime, 'HH:mm')}|">
+                                Reject
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(requests)}">
+        <div class="card-body text-muted" th:if="${filter == 'PENDING'}">
+            No requests are waiting. When a student books a slot, their request appears here for you to approve or reject.
+        </div>
+        <div class="card-body text-muted" th:unless="${filter == 'PENDING'}">
+            No requests with this status yet.
+        </div>
+    </div>
+
+    <!-- One confirm dialog for every row. The Reject button fills in which request it is. -->
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="rejectModalTitle">Reject this request?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2"><strong id="rejectModalLabel">This request</strong></p>
+                    <p class="text-muted mb-0">The student will see it as rejected, and the seat becomes free for others. This can't be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it pending</button>
+                    <form id="rejectModalForm" method="post" th:action="@{/admin/bookings/0/reject}" class="m-0">
+                        <input type="hidden" name="status" th:value="${filter}">
+                        <button type="submit" class="btn btn-danger">Reject request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('rejectModal').addEventListener('show.bs.modal', function (event) {
+            var trigger = event.relatedTarget;
+            document.getElementById('rejectModalForm').action = trigger.getAttribute('data-action');
+            document.getElementById('rejectModalLabel').textContent = trigger.getAttribute('data-label');
+        });
+    </script>
+</main>
+</body>
+</html>

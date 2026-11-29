@@ -1,7 +1,7 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Current phase:** Phases 0–4 are complete. Phase 5 (Admin features) comes next, see [ROADMAP.md](ROADMAP.md)
+**Current phase:** Phases 0–5 are complete. Phase 6 (UI and errors) comes next, see [ROADMAP.md](ROADMAP.md)
 **Repository:** private on GitHub, `parvathamsaivishal942-tech/lab-slot-booking-system`, branch `main`
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work.
 
@@ -24,11 +24,13 @@
 
 - Phase 4 is done: students can browse colleges, labs and slots, book (with locking), see My bookings in Upcoming and Past tabs, and cancel with a confirm step. There's a friendly 404 page. 69 tests pass, and the flow, including a double-click, was checked on MySQL.
 
+- Phase 5 is done: admins see booking requests (filter by status, with counts), approve and reject, and add colleges, labs and slots with validation. Rules R10 and R11 were added. 96 tests pass, and the admin flow was checked on MySQL.
+
 ## Right now
 
-- The whole student side works: `/student`, `/colleges`, `/colleges/{id}/labs`, `/labs/{id}/slots`, `/bookings`.
-- The admin side still has only a simple home page. The navbar links Requests, Labs & slots and Colleges return 404 until Phase 5.
-- Bookings stay PENDING for now, because admin approve and reject arrive in Phase 5.
+- **Every feature works.** Student side: `/student`, `/colleges`, `/colleges/{id}/labs`, `/labs/{id}/slots`, `/bookings`. Admin side: `/admin/bookings`, `/admin/labs`, `/admin/labs/new`, `/admin/slots/new`, `/admin/colleges`.
+- No old templates are left. Every page uses the shared Bootstrap layout.
+- Known gaps for Phase 6: 403 and 500 still show Spring's default pages, and the navbar doesn't highlight the current page.
 - To run: open a **new** terminal so it picks up the environment variables, then run `.\mvnw.cmd spring-boot:run` and open http://localhost:8081.
 - Admin login: `admin@labslot.local`. The password is in the Windows user environment variable `LABSLOT_ADMIN_PASSWORD`. To see it, run `[Environment]::GetEnvironmentVariable('LABSLOT_ADMIN_PASSWORD','User')`.
 - Students: register at `/register`.
@@ -36,7 +38,9 @@
 
 ## Next
 
-1. Phase 5, Admin features: booking requests with a status filter, approve and reject (locked, like cancel), plus managing colleges, labs and slots with validated forms (`LabForm`, `SlotForm` with `@EndAfterStart`, R7 seats ≤ capacity). Then remove the last old templates (`admin.html`, `admin-bookings.html`) and `static/style.css`.
+1. Phase 6, UI and errors: friendly 403 and 500 pages, an active navbar link, a phone-width check of every page, and small polish.
+2. Phase 7, Tests: compare against [08-testing.md](08-testing.md). Most are already written.
+3. Phase 8, Documentation: rewrite the root README with setup, environment variables and screenshots.
 
 ## Open questions
 

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Labs &amp; slots · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <h1 class="h3 fw-semibold mb-0">Labs &amp; slots</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" th:href="@{/admin/labs/new}">Add a lab</a>
+            <a class="btn btn-primary" th:href="@{/admin/slots/new}">Add a slot</a>
+        </div>
+    </div>
+
+    <div class="card mb-4" th:each="g : ${groups}">
+        <div class="card-header d-flex justify-content-between align-items-center bg-white">
+            <h2 class="h6 fw-semibold mb-0" th:text="${g.collegeName}">Example Institute of Technology</h2>
+            <a class="small" th:href="@{/admin/labs/new(collegeId=${g.collegeId})}">Add lab here</a>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(g.labs)}">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Lab</th>
+                    <th scope="col">Seats</th>
+                    <th scope="col">Upcoming slots</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lab : ${g.labs}">
+                    <td th:text="${lab.name}">Physics Lab</td>
+                    <td th:text="${lab.capacity}">30</td>
+                    <td>
+                        <span th:text="${lab.upcomingSlots}">10</span>
+                        <span th:if="${lab.upcomingSlots == 0}" class="badge text-bg-warning ms-1">none</span>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/slots/new(labId=${lab.id})}">Add slot</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body text-muted" th:if="${#lists.isEmpty(g.labs)}">
+            No labs yet. Add one so students can find this college.
+        </div>
+    </div>
+</main>
+</body>
+</html>

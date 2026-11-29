@@ -83,8 +83,10 @@ class SecurityRulesTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Welcome back, <span>Priya Sharma</span>")));
         mvc.perform(get("/admin").with(user(admin)))
+                .andExpect(redirectedUrl("/admin/bookings?status=PENDING"));
+        mvc.perform(get("/admin/bookings").with(user(admin)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Admin area")));
+                .andExpect(content().string(Matchers.containsString("Booking requests")));
     }
 
     @Test

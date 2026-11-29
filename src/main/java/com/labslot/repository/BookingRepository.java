@@ -54,4 +54,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findAllByOrderByCreatedAtDesc();
 
     long countByStudentIdAndStatus(Long studentId, BookingStatus status);
+
+    long countByStatus(BookingStatus status);
 }

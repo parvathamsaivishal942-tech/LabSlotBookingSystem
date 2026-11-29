@@ -100,7 +100,7 @@ The rule "seats ≤ lab capacity" spans two tables, so it is enforced in `AdminC
 | From | To | Who | Seat change |
 |---|---|---|---|
 | (none) | PENDING | Student | −1 |
-| PENDING | APPROVED | Admin | none |
+| PENDING | APPROVED | Admin, before the slot starts (R10) | none |
 | PENDING | REJECTED | Admin | +1 |
 | PENDING | CANCELLED | Student who owns it | +1 |
 | APPROVED | CANCELLED | Student who owns it, before the slot starts | +1 |
@@ -120,3 +120,5 @@ Every other change is refused with a `BookingRuleException`. REJECTED and CANCEL
 | R7 | A slot's `totalSeats` can't exceed its lab's `capacity`. | `AdminCatalogService.createSlot` |
 | R8 | A slot's end time is after its start time, and its date isn't in the past. | `SlotForm` validation and a DB `CHECK` |
 | R9 | A cancelled student may book the same slot again. | Follows from R3 |
+| R10 | An admin can't approve a request once its slot has started, but can still reject it. | `Booking.approve()` |
+| R11 | Two slots in the same lab can't overlap on the same day. Back-to-back is fine. | `AdminCatalogService.createSlot`, using `SlotRepository.existsOverlapping` |
