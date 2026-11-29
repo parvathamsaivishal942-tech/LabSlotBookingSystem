@@ -81,6 +81,32 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] JaCoCo coverage report (`mvnw verify`): 94.4% of lines and 78% of branches
 - [x] `DevDataSeederTest` on its own H2 database, so seed data can't leak into other tests
 
+## Phase 9: College accounts (planned, D-23, D-25)
+
+- [ ] Flyway `V3`: `colleges.status`, role `COLLEGE`, `labs.status` with archive fields, `bookings.cancel_reason`
+- [ ] "Register your college" page: college name, location, contact name, email, password. The college and its account start PENDING.
+- [ ] Login: a pending, rejected or suspended college can't log in and sees a clear message. Links to both registration pages on the login page.
+- [ ] Main admin: a Colleges page with a Pending tab, plus Approve, Reject and Suspend
+- [ ] Students only see and choose ACTIVE colleges (R12)
+- [ ] College dashboard shell at `/college`, and security rules for `/college/**`
+- [ ] Dev seeder: a sample college account for each sample college
+- [ ] Tests, then commit and push
+
+## Phase 10: Colleges manage their labs and approve bookings (planned, D-24, D-26)
+
+- [ ] College pages: My labs, Add lab, Add slot (only for their own college, R13)
+- [ ] College booking requests: filter, approve and reject for their own labs only (R14)
+- [ ] Main admin: booking requests become read-only, with an "All bookings" overview
+- [ ] Tests, a MySQL check, then commit and push
+
+## Phase 11: Main admin lab oversight and archiving (planned, D-27)
+
+- [ ] Main admin: all labs across colleges, with slot and booking counts
+- [ ] Archive a lab: hide it, cancel upcoming bookings with a reason, return seats (R15). Delete it fully only if it never had a booking (R16).
+- [ ] The lab's college can archive its own labs too
+- [ ] Students see the cancel reason in My bookings
+- [ ] Tests, browser and phone check, new screenshots, README update, then commit and push
+
 ## Phase 8: Documentation (done)
 
 - [x] Rewrite the root `README.md`: features, screenshots, architecture and data-model diagrams (Mermaid), business rules, security, setup with environment variables, tests, project structure, before and after, future work

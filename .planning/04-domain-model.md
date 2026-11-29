@@ -122,3 +122,19 @@ Every other change is refused with a `BookingRuleException`. REJECTED and CANCEL
 | R9 | A cancelled student may book the same slot again. | Follows from R3 |
 | R10 | An admin can't approve a request once its slot has started, but can still reject it. | `Booking.approve()` |
 | R11 | Two slots in the same lab can't overlap on the same day. Back-to-back is fine. | `AdminCatalogService.createSlot`, using `SlotRepository.existsOverlapping` |
+
+### Planned for Phases 9–11 (D-23 to D-27)
+
+| # | Rule | Where it will be enforced |
+|---|---|---|
+| R12 | Only ACTIVE colleges are shown to students, can be chosen at student registration, and have a college account that can log in. | Catalog and registration services, `AppUserDetails.isEnabled()` |
+| R13 | A college account can only see and change its own college's labs, slots and booking requests. | College services check that the college IDs match, like R6 |
+| R14 | Booking requests are approved or rejected by the college that owns the lab, not by the main admin. | `BookingService.approve/reject`, ownership checked |
+| R15 | An archived lab is hidden from students and can't be booked. Archiving cancels its upcoming active bookings with a reason and returns their seats. Past bookings are kept. | `Lab.archive()`, `LabArchiveService` |
+| R16 | A lab that never had a booking can be deleted permanently, with its slots. Otherwise it can only be archived. | `LabArchiveService` |
+
+Planned changes to the data model (Flyway `V3`):
+- `colleges.status`: PENDING, ACTIVE, REJECTED or SUSPENDED. Existing colleges become ACTIVE.
+- `users.role` gains `COLLEGE`.
+- `labs.status`: ACTIVE or ARCHIVED, plus `archived_at` and `archived_by`.
+- `bookings.cancel_reason`, shown to the student, for example "This lab was removed by the admin."

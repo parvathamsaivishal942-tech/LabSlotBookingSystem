@@ -1,7 +1,7 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Status:** **All phases (0–8) are complete.** See [ROADMAP.md](ROADMAP.md).
+**Status:** Phases 0–8 are complete. **Phases 9–11 (college accounts, college-managed labs, lab archiving) are designed and approved, but not started.** See [ROADMAP.md](ROADMAP.md) and decisions D-23 to D-27.
 **Repository:** public on GitHub, `parvathamsaivishal942-tech/LabSlotBookingSystem`, branch `main` (remote `origin`). This is the only repo; the old private copy was deleted on 2026-11-29.
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work (D-02).
 
@@ -38,9 +38,22 @@ Rules R10 (no approving after the slot starts) and R11 (no overlapping slots) we
 - Admin login: `admin@labslot.local`. The password is in the Windows user environment variable `LABSLOT_ADMIN_PASSWORD`. To see it, run `[Environment]::GetEnvironmentVariable('LABSLOT_ADMIN_PASSWORD','User')`.
 - Tests: `.\mvnw.cmd test`. Tests plus coverage: `.\mvnw.cmd verify`.
 
-## Possible next steps (not planned)
+## Next: Phases 9–11 (approved 2026-11-29)
 
-See "Future work" in the root README: email notifications, admins tied to one college, admin cancellation, editing and deleting labs and slots, password reset, CI with Testcontainers.
+The user asked for college accounts and lab removal. Their choices:
+
+| Question | Answer | Decision |
+|---|---|---|
+| Who approves booking requests? | The lab's college | D-24 |
+| Do new colleges need approval? | Yes, by the main admin | D-25 |
+| Do new labs need review? | No, they go live immediately | D-26 |
+| What does deleting a lab with bookings do? | Archives it and cancels upcoming bookings with a reason | D-27 |
+
+New rules R12–R16 are in [04-domain-model.md](04-domain-model.md).
+
+## Other possible work (not planned)
+
+Email notifications, editing labs and slots, password reset, CI with Testcontainers.
 
 ## Environment notes
 

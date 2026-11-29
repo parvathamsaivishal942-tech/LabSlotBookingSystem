@@ -58,7 +58,7 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 **Why:** Admins only approve or reject PENDING bookings. Cancelling an approved booking for a closed lab would need a reason and a way to tell the student. That's future work, and the README will list it.
 
 ### D-14: Admins manage every college
-**Date:** 2026-11-29 · **Status:** Accepted (Q3)
+**Date:** 2026-11-29 · **Status:** Replaced by D-23 and D-24
 **Why:** This matches today's app and keeps roles simple: there is one ADMIN role with no college attached. Admins tied to a single college are future work.
 
 ### D-15: Don't use Lombok
@@ -89,6 +89,26 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 ### D-22: Lock first, read second
 **Date:** 2026-11-29 · **Status:** Accepted (extends D-08)
 **Why:** MySQL's default isolation (REPEATABLE READ) fixes a transaction's snapshot at its first normal read. If `book()` read the student before locking the slot, a double-click's second request could miss the booking the first one just committed. So every changing method makes a locking read as its first database call: `book()` locks the slot, `cancel()` locks the booking and then its slot. The lock covers only the slot row (no join fetch), so other slots in the same lab aren't blocked. Checked on MySQL: two simultaneous requests produced exactly one booking.
+
+### D-23: Add a third role, COLLEGE, with one account per college
+**Date:** 2026-11-29 · **Status:** Accepted (replaces D-14)
+**Why:** The user wants colleges to manage their own labs. There are now three roles: STUDENT, COLLEGE (a college's lab coordinator, tied to one college) and ADMIN (the main admin, who oversees everything). COLLEGE accounts reuse the `users.home_college_id` column, which means "the college this account belongs to" for both students and college accounts, so no new column is needed.
+
+### D-24: The lab's college approves or rejects booking requests
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** The college that owns a lab knows whether it's really free. The main admin can still see every booking, read-only, but no longer approves them. This becomes rule R14.
+
+### D-25: Colleges register themselves and wait for the main admin's approval
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** This stops fake or duplicate colleges. A new college and its account start as PENDING. Until the main admin approves the college, the account can't log in (it sees "waiting for approval") and students can't see or choose the college. The main admin can also reject or suspend a college. Login stays on the single shared page (D-16), with a "Register your college" link added.
+
+### D-26: A college's new labs go live immediately
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** The college itself was already approved (D-25), so a second review step per lab would add clicks without adding safety. The main admin can archive any lab afterwards (D-27).
+
+### D-27: "Delete a lab" archives it, and only labs that never had a booking are truly deleted
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** A real delete would erase booking history, and the database's foreign keys block it anyway while bookings point at the lab. Archiving hides the lab from students, cancels its upcoming PENDING and APPROVED bookings with a reason the student can see, returns their seats, and keeps past bookings for the record. A lab that never had a booking is deleted outright, along with its slots. Both the main admin and the lab's own college can archive a lab.
 
 ### D-20: Use a `Clock` bean for "now"
 **Date:** 2026-11-29 · **Status:** Accepted
