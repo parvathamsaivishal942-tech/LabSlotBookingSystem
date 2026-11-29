@@ -34,7 +34,7 @@ MySQL                             Tables created by Flyway (db/migration/)
 
 ```
 src/main/java/com/labslot/
-├── LabSlotApplication.java
+├── LabSlotBookingApplication.java
 ├── config/
 │   ├── SecurityConfig.java
 │   └── DevDataSeeder.java            (@Profile("dev"))
@@ -64,6 +64,7 @@ src/main/java/com/labslot/
 │   ├── SlotRepository.java
 │   └── BookingRepository.java
 ├── domain/
+│   ├── BaseEntity.java               (equals/hashCode by id)
 │   ├── AppUser.java, Role.java
 │   ├── College.java, Lab.java, Slot.java
 │   └── Booking.java, BookingStatus.java
@@ -104,7 +105,6 @@ src/test/resources/application-test.yml
 4. **`BookingService.book`**, which is `@Transactional`:
    1. Loads the slot with `findByIdForUpdate`, which takes a row lock (D-08).
    2. Checks the slot is at another college, hasn't started, and that the student has no active booking for it (D-09).
-   3. Calls `slot.takeSeat()`.
-   4. Saves `Booking.pending(student, slot)`.
+   3. Saves `Booking.pending(student, slot, now)`, which takes the seat and creates the booking in one step (D-17).
 5. The transaction commits. Either both changes are saved, or neither is.
 6. The controller adds a flash message and redirects to `/bookings`. If a `BookingRuleException` was thrown, it redirects back to the slots page with the error message.

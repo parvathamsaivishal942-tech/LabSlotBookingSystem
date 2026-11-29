@@ -23,14 +23,16 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 
 ## Phase 2: Foundation
 
-- [ ] Update `pom.xml`: Security, Data JPA, Validation, Flyway, Lombok, WebJars Bootstrap, and test dependencies
-- [ ] Replace `application.properties` with `application.yml`, `application-dev.yml` and `application-test.yml`
-- [ ] Read the database password from the `LABSLOT_DB_PASSWORD` environment variable
+- [x] Update `pom.xml`: Security, Data JPA, Validation, Flyway, WebJars Bootstrap, and test dependencies (no Lombok, D-15)
+- [x] Replace `application.properties` with `application.yml`, `application-dev.yml` and `application-test.yml`
+- [x] Read the database password from the `LABSLOT_DB_PASSWORD` environment variable
 - [ ] Create a MySQL user `labslot` with access only to the `labslot` database
-- [ ] Add Flyway `V1__create_tables.sql` and `V2__seed_colleges.sql`
-- [ ] Delete `schema.sql`
-- [ ] Create the entities: `College`, `Lab`, `Slot`, `Booking`, `AppUser`, `BookingStatus`, `Role`
-- [ ] Create the repositories
+- [x] Add Flyway `V1__create_tables.sql` and `V2__seed_colleges.sql`
+- [x] Delete `schema.sql` and the old `WebController` (D-18)
+- [x] Create the entities: `College`, `Lab`, `Slot`, `Booking`, `AppUser`, `BookingStatus`, `Role`
+- [x] Create the repositories
+- [x] Tests: `SlotTest`, `BookingTest`, `RepositoryTest` and a context-load test (25 tests, all passing on H2)
+- [ ] Start the app against MySQL and confirm Flyway and Hibernate validation pass there too
 
 ## Phase 3: Security
 

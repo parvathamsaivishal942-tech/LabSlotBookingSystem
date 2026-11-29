@@ -46,7 +46,7 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 **Why:** Docker isn't installed. H2 runs in memory and starts in seconds. The trade-off is that MySQL-specific behaviour, such as locking details, isn't tested exactly.
 
 ### D-11: Create the admin account with a dev-only seeder, not a SQL insert
-**Date:** 2026-11-29 · **Status:** Accepted
+**Date:** 2026-11-29 · **Status:** Accepted, with the variable names amended by D-16
 **Why:** A password hash or a default password should never be in a migration file. When the `dev` profile is active, a seeder creates the admin from the `LABSLOT_ADMIN_USERNAME` and `LABSLOT_ADMIN_PASSWORD` environment variables, but only if no admin exists yet.
 
 ### D-12: Students can cancel an approved booking until the slot starts
@@ -60,3 +60,19 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 ### D-14: Admins manage every college
 **Date:** 2026-11-29 · **Status:** Accepted (Q3)
 **Why:** This matches today's app and keeps roles simple: there is one ADMIN role with no college attached. Admins tied to a single college are future work.
+
+### D-15: Don't use Lombok
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Entities are small, and explicit getters make the code easier for reviewers and new contributors to read. There is also no annotation-processor setup to get wrong in VS Code. Form DTOs will be Java `record`s, which need no boilerplate anyway.
+
+### D-16: Everyone logs in with their email address
+**Date:** 2026-11-29 · **Status:** Accepted (amends D-11)
+**Why:** The `users` table has one unique `email` column, so one login field fits both roles. The dev seeder reads `LABSLOT_ADMIN_EMAIL` and `LABSLOT_ADMIN_PASSWORD` instead of a username. Emails are stored trimmed and in lower case.
+
+### D-17: `Booking.pending()` takes the seat itself
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Taking a seat and creating a booking must always happen together. `Slot.takeSeat()` and `Slot.returnSeat()` are package-private, so only `Booking` can change seats, and only alongside a status change. This makes rules R4 and R5 impossible to break from a service.
+
+### D-18: Remove the old controller and `schema.sql` in Phase 2
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** The old `WebController` queries tables (`students`, `admins`) that no longer exist in the new schema. From Phase 2 until Phases 4–5, the app starts and the tests pass, but it has no working pages. The old code stays in the `baseline` commit for reference. The old templates stay until Phases 4–5 replace them.

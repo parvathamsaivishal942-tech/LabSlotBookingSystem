@@ -1,0 +1,9 @@
+# Local development on your own machine.
+spring:
+  thymeleaf:
+    # Reload templates without restarting the app.
+    cache: false
+
+logging:
+  level:
+    com.labslot: DEBUG

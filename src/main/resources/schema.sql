@@ -1,8 +1,0 @@
-CREATE TABLE IF NOT EXISTS colleges(college_id INT AUTO_INCREMENT PRIMARY KEY,college_name VARCHAR(150) NOT NULL,location VARCHAR(150) NOT NULL);
-CREATE TABLE IF NOT EXISTS students(student_id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(150) UNIQUE NOT NULL,password VARCHAR(255) NOT NULL,home_college_id INT NOT NULL,FOREIGN KEY(home_college_id) REFERENCES colleges(college_id));
-CREATE TABLE IF NOT EXISTS admins(admin_id INT AUTO_INCREMENT PRIMARY KEY,username VARCHAR(80) UNIQUE NOT NULL,password VARCHAR(255) NOT NULL);
-CREATE TABLE IF NOT EXISTS labs(lab_id INT AUTO_INCREMENT PRIMARY KEY,college_id INT NOT NULL,lab_name VARCHAR(120) NOT NULL,capacity INT NOT NULL,FOREIGN KEY(college_id) REFERENCES colleges(college_id));
-CREATE TABLE IF NOT EXISTS slots(slot_id INT AUTO_INCREMENT PRIMARY KEY,lab_id INT NOT NULL,slot_date DATE NOT NULL,start_time TIME NOT NULL,end_time TIME NOT NULL,total_seats INT NOT NULL,available_seats INT NOT NULL,FOREIGN KEY(lab_id) REFERENCES labs(lab_id));
-CREATE TABLE IF NOT EXISTS bookings(booking_id INT AUTO_INCREMENT PRIMARY KEY,student_id INT NOT NULL,slot_id INT NOT NULL,status VARCHAR(20) DEFAULT 'PENDING',booked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(student_id) REFERENCES students(student_id),FOREIGN KEY(slot_id) REFERENCES slots(slot_id),UNIQUE KEY uq_student_slot(student_id,slot_id));
-INSERT IGNORE INTO colleges(college_id,college_name,location) VALUES(1,'CMR Engineering College','Hyderabad'),(2,'Example Institute of Technology','Hyderabad');
-INSERT IGNORE INTO admins(admin_id,username,password) VALUES(1,'admin','admin123');

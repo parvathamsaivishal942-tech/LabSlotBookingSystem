@@ -1,0 +1,33 @@
+# Shared settings for every profile.
+# Secrets are never written here: they come from environment variables (see .planning/02-tech-stack.md).
+spring:
+  application:
+    name: LabSlotBookingSystem
+  profiles:
+    default: dev
+
+  datasource:
+    url: ${LABSLOT_DB_URL:jdbc:mysql://localhost:3306/labslot?serverTimezone=Asia/Kolkata}
+    username: ${LABSLOT_DB_USERNAME:labslot}
+    # No default on purpose: the app refuses to start until LABSLOT_DB_PASSWORD is set.
+    password: ${LABSLOT_DB_PASSWORD}
+
+  jpa:
+    # Flyway owns the schema. Hibernate only checks that the entities match it.
+    hibernate:
+      ddl-auto: validate
+    # Load data in services, not while rendering pages.
+    open-in-view: false
+
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: 8081
+  error:
+    include-stacktrace: never
+    include-message: never
+
+labslot:
+  # Used to decide whether a slot has started (rules R2 and D-12).
+  time-zone: Asia/Kolkata

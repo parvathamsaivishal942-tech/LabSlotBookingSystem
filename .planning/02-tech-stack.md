@@ -12,7 +12,7 @@
 | Database | MySQL 8 | Already installed (service `MySQL80`). |
 | Migrations | Flyway (`flyway-core` and `flyway-mysql`) | D-05 |
 | Validation | Jakarta Bean Validation (`spring-boot-starter-validation`) | Checks form input, with custom rules such as `@EndAfterStart`. |
-| Boilerplate | Lombok | Optional. Use it only for getters, constructors and logging. |
+| Boilerplate | None. Lombok is not used (D-15) | Explicit getters, and records for forms |
 | Tests | JUnit 5, Spring Boot Test, MockMvc, `spring-security-test`, H2 | D-10 |
 | Config | `application.yml` plus `dev` and `test` profiles, with secrets in environment variables | Keeps passwords out of the code. |
 
@@ -27,7 +27,6 @@ org.flywaydb:flyway-mysql
 org.thymeleaf.extras:thymeleaf-extras-springsecurity6
 org.webjars:bootstrap
 org.webjars:webjars-locator-lite
-org.projectlombok:lombok                 (optional)
 spring-boot-starter-test                 (test)
 org.springframework.security:spring-security-test   (test)
 com.h2database:h2                        (test)
@@ -40,7 +39,7 @@ com.h2database:h2                        (test)
 | `LABSLOT_DB_URL` | JDBC URL. Optional, with a localhost default. | `jdbc:mysql://localhost:3306/labslot` |
 | `LABSLOT_DB_USERNAME` | Database user | `labslot` |
 | `LABSLOT_DB_PASSWORD` | Database password | *(set locally, never committed)* |
-| `LABSLOT_ADMIN_USERNAME` | Admin username created by the dev seeder | `admin` |
+| `LABSLOT_ADMIN_EMAIL` | Admin login email created by the dev seeder (D-16) | `admin@labslot.local` |
 | `LABSLOT_ADMIN_PASSWORD` | Admin password created by the dev seeder | *(set locally, never committed)* |
 
 ## Left out on purpose

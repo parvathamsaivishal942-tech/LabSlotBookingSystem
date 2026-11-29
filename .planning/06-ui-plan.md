@@ -22,7 +22,7 @@ Thymeleaf pages styled with Bootstrap 5 (D-01). Every page extends `layout.html`
 | Screen | Template | Main content |
 |---|---|---|
 | Landing | `public/index` | What the app does, plus Log in and Register buttons |
-| Log in | `public/login` | Email or username, password, and a link to Register |
+| Log in | `public/login` | Email, password, and a link to Register (D-16) |
 | Register | `public/register` | Name, email, password, confirm password, and a home college dropdown |
 | Student home | `student/home` | Next approved session, cards counting approved, pending and available labs, and a "Find a lab slot" button |
 | Colleges | `student/colleges` | Cards for every other college, with location and number of labs |

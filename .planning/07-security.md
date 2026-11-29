@@ -4,7 +4,7 @@
 |---|---|---|---|
 | S1 | Password storage | Plain text | BCrypt through `PasswordEncoder` (strength 10). The `password_hash` column holds 60 characters. |
 | S2 | Password rules | None | At least 8 characters, and must match the confirm field (`RegisterForm`). |
-| S3 | Authentication | Session attributes set by hand | Spring Security form login with `AppUserDetailsService`, which looks users up by email or admin username |
+| S3 | Authentication | Session attributes set by hand | Spring Security form login with `AppUserDetailsService`, which looks users up by email for both roles (D-16) |
 | S4 | Authorisation | `if(!student(s))` in every method | Path rules in `SecurityConfig` (see [05-routes-and-roles.md](05-routes-and-roles.md)), plus ownership checks in services (R6) |
 | S5 | CSRF | None | Spring Security's default CSRF protection. Thymeleaf adds `_csrf` to forms automatically. |
 | S6 | Session fixation | The same session ID is kept after login | Spring Security's default: a new session ID at login |

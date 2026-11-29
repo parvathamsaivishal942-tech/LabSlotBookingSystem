@@ -1,0 +1,7 @@
+# Automatic tests: an in-memory H2 database in MySQL mode (decision D-10).
+# Flyway runs the same migrations as on MySQL, so the schema is the same.
+spring:
+  datasource:
+    url: jdbc:h2:mem:labslot;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
