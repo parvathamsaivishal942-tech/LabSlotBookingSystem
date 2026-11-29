@@ -110,6 +110,22 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 **Date:** 2026-11-29 · **Status:** Accepted (user's choice)
 **Why:** A real delete would erase booking history, and the database's foreign keys block it anyway while bookings point at the lab. Archiving hides the lab from students, cancels its upcoming PENDING and APPROVED bookings with a reason the student can see, returns their seats, and keeps past bookings for the record. A lab that never had a booking is deleted outright, along with its slots. Both the main admin and the lab's own college can archive a lab.
 
+### D-28: Colleges report students through a booking, and only the main admin can block
+**Date:** 2026-11-29 · **Status:** Accepted (user's request and choices)
+**Why:** A report is filed from a specific booking at the reporting college's lab, once the slot has started. Colleges can't report students they never hosted, and every report points to a real session. Categories are: damaged equipment, misbehaviour, safety rule broken, didn't show up (no-shows included at the user's request), and other. Only the main admin can block, which gives one fair decision-maker who sees the student's whole record across colleges.
+
+### D-29: Blocking cancels the student's upcoming bookings
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** A blocked student shouldn't keep seats others could use. Upcoming PENDING and APPROVED bookings are cancelled with the reason "Account blocked by admin", and their seats are returned. This uses the same lock order as the rest of the app (D-22). The student can still log in to see their bookings and the block notice.
+
+### D-30: The admin chooses how long a block lasts
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** The admin either sets an end date, after which the block lifts automatically, or leaves it open until they unblock manually. Blocks are kept in their own `student_blocks` table rather than as a flag on `users`, so the full history stays visible to the admin. A block is active when it hasn't been lifted and its end date hasn't passed. This is checked against the `Clock` when booking, so no scheduled job is needed.
+
+### D-31: Blocked students see only the admin's reason
+**Date:** 2026-11-29 · **Status:** Accepted (user's choice)
+**Why:** The student sees the reason the admin wrote and the end date, if any. They never see the college's report text or which college reported them. This protects colleges from retaliation and keeps the admin's wording as the official decision.
+
 ### D-20: Use a `Clock` bean for "now"
 **Date:** 2026-11-29 · **Status:** Accepted
 **Why:** Rules R2 and D-12 depend on the current time in Asia/Kolkata. Services read `LocalDateTime.now(clock)` instead of the system time, so tests can set a fixed time and the time zone comes from one setting (`labslot.time-zone`).

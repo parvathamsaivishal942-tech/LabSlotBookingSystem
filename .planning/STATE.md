@@ -1,7 +1,7 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Status:** Phases 0–8 are complete. **Phases 9–11 (college accounts, college-managed labs, lab archiving) are designed and approved, but not started.** See [ROADMAP.md](ROADMAP.md) and decisions D-23 to D-27.
+**Status:** Phases 0–8 are complete. **Phases 9–12 are designed and approved, but not started:** college accounts, college-managed labs, lab archiving, and student reports with blocking. See [ROADMAP.md](ROADMAP.md) and decisions D-23 to D-31.
 **Repository:** public on GitHub, `parvathamsaivishal942-tech/LabSlotBookingSystem`, branch `main` (remote `origin`). This is the only repo; the old private copy was deleted on 2026-11-29.
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work (D-02).
 
@@ -50,6 +50,17 @@ The user asked for college accounts and lab removal. Their choices:
 | What does deleting a lab with bookings do? | Archives it and cancels upcoming bookings with a reason | D-27 |
 
 New rules R12–R16 are in [04-domain-model.md](04-domain-model.md).
+
+The user also asked for colleges to report misbehaving students, and for the main admin to be able to block them (Phase 12). Their choices:
+
+| Question | Answer | Decision |
+|---|---|---|
+| What happens to a blocked student's upcoming bookings? | They're cancelled and the seats returned | D-29 |
+| How long does a block last? | The admin sets an end date, or leaves it until unblocked | D-30 |
+| What does the student see? | Only the admin's reason and the end date | D-31 |
+| Can colleges report no-shows? | Yes, as a category | D-28 |
+
+New rules R17–R21 are in [04-domain-model.md](04-domain-model.md).
 
 ## Other possible work (not planned)
 

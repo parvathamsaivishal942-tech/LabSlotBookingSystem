@@ -133,6 +133,20 @@ Every other change is refused with a `BookingRuleException`. REJECTED and CANCEL
 | R15 | An archived lab is hidden from students and can't be booked. Archiving cancels its upcoming active bookings with a reason and returns their seats. Past bookings are kept. | `Lab.archive()`, `LabArchiveService` |
 | R16 | A lab that never had a booking can be deleted permanently, with its slots. Otherwise it can only be archived. | `LabArchiveService` |
 
+### Planned for Phase 12: reports and blocking (D-28 to D-31)
+
+| # | Rule | Where it will be enforced |
+|---|---|---|
+| R17 | A college can report a student only through an APPROVED booking at one of its own labs, once the slot has started. | `StudentReportService.file` |
+| R18 | Only the main admin can block or unblock a student, and only students can be blocked. | `/admin/**` security plus `StudentBlockService` |
+| R19 | A student with an active block can't book. Blocking cancels their upcoming PENDING and APPROVED bookings with a reason and returns the seats. | `BookingService.book`, `StudentBlockService.block` |
+| R20 | A block is active from when it's created until it's lifted or its end date passes. No end date means "until unblocked". | `StudentBlock.isActiveAt(now)` |
+| R21 | Students see only the admin's block reason and end date, never the report text or the reporting college. | Student views use their own view record |
+
+Planned changes to the data model (Flyway `V4`):
+- `student_reports`: booking, student, college, category, description, status (OPEN, ACTION_TAKEN, DISMISSED), created_at, reviewed_at, reviewed_by, admin_note
+- `student_blocks`: student, reason, starts_at, ends_at (empty means until unblocked), created_by, report (optional), lifted_at, lifted_by
+
 Planned changes to the data model (Flyway `V3`):
 - `colleges.status`: PENDING, ACTIVE, REJECTED or SUSPENDED. Existing colleges become ACTIVE.
 - `users.role` gains `COLLEGE`.

@@ -107,6 +107,16 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [ ] Students see the cancel reason in My bookings
 - [ ] Tests, browser and phone check, new screenshots, README update, then commit and push
 
+## Phase 12: Student reports and blocking (planned, D-28 to D-31)
+
+- [ ] Flyway `V4`: `student_reports` and `student_blocks`
+- [ ] College: a **Report** button on past approved bookings at its labs, a report form (category and description), and a "My reports" list with status (R17)
+- [ ] Main admin: a Reports inbox (Open first). The student's record shows every booking, report and block across colleges.
+- [ ] Main admin: Dismiss a report, Block a student (reason plus an optional end date), Unblock (R18, R20)
+- [ ] Blocking cancels upcoming bookings with a reason and returns seats, locked like cancel (R19, D-29)
+- [ ] Student: a red notice on home and slot pages with the admin's reason and end date. Booking is refused on the server (R19, R21).
+- [ ] Tests, a MySQL check, a browser and phone check, screenshots, README update, then commit and push
+
 ## Phase 8: Documentation (done)
 
 - [x] Rewrite the root `README.md`: features, screenshots, architecture and data-model diagrams (Mermaid), business rules, security, setup with environment variables, tests, project structure, before and after, future work
