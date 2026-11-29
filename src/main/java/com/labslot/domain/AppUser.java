@@ -46,7 +46,7 @@ public class AppUser extends BaseEntity {
     @Column(nullable = false, length = 20)
     private Role role;
 
-    /** Required for students, empty for admins. */
+    /** A student's home college, or the college a COLLEGE account manages. Empty for the main admin. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "home_college_id")
     private College homeCollege;
@@ -76,6 +76,12 @@ public class AppUser extends BaseEntity {
         return new AppUser(name, email, passwordHash, Role.ADMIN, null);
     }
 
+    /** A college's account (D-23). Its college is stored in the same column as a student's home college. */
+    public static AppUser collegeAccount(String contactName, String email, String passwordHash, College college) {
+        return new AppUser(contactName, email, passwordHash, Role.COLLEGE,
+                Objects.requireNonNull(college, "A college account needs a college"));
+    }
+
     /** Emails are stored trimmed and in lower case, so "Priya@CMR.edu " and "priya@cmr.edu" are the same account. */
     public static String normaliseEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
@@ -87,6 +93,10 @@ public class AppUser extends BaseEntity {
 
     public boolean isAdmin() {
         return role == Role.ADMIN;
+    }
+
+    public boolean isCollege() {
+        return role == Role.COLLEGE;
     }
 
     @Override

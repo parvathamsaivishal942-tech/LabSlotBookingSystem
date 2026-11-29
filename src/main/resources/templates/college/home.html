@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>College dashboard · LabSlot</title>
+</head>
+<body>
+<main class="container py-4" th:with="h=${home}">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="mb-4">
+        <h1 class="h3 fw-semibold mb-1" th:text="${h.collegeName}">CMR Engineering College</h1>
+        <p class="text-muted mb-0" th:text="|${h.location} · managed by ${h.contactName}|">Hyderabad · managed by Lab coordinator</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Labs</div>
+                <div class="fs-2 fw-semibold" th:text="${h.labCount}">3</div>
+                <div class="text-muted small">listed for students</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Upcoming slots</div>
+                <div class="fs-2 fw-semibold" th:text="${h.upcomingSlots}">20</div>
+                <div class="text-muted small">from today onwards</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Requests waiting</div>
+                <div class="fs-2 fw-semibold" th:text="${h.pendingRequests}">4</div>
+                <div class="text-muted small">from students at other colleges</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mb-0">
+        Managing your labs and slots, and approving students' requests, arrive in the next update.
+        Until then, the main admin handles them.
+    </div>
+</main>
+</body>
+</html>

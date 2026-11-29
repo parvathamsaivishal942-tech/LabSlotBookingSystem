@@ -20,6 +20,7 @@
     <div class="container">
         <a class="navbar-brand fw-bold" th:href="@{/}"><span class="brand-mark"></span>LabSlot</a>
         <span sec:authorize="hasRole('ADMIN')" class="badge text-bg-warning me-2">ADMIN</span>
+        <span sec:authorize="hasRole('COLLEGE')" class="badge text-bg-info me-2">COLLEGE</span>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                 aria-controls="mainNav" aria-expanded="false" aria-label="Show menu">
@@ -49,7 +50,15 @@
                     th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">Labs &amp; slots</a></li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/admin/colleges}"
                     th:classappend="${#strings.startsWith(p, '/admin/colleges')} ? 'active'"
-                    th:attr="aria-current=${#strings.startsWith(p, '/admin/colleges')} ? 'page'">Colleges</a></li>
+                    th:attr="aria-current=${#strings.startsWith(p, '/admin/colleges')} ? 'page'">Colleges<span
+                    th:if="${pendingCollegeCount != null and pendingCollegeCount > 0}"
+                    class="badge rounded-pill text-bg-warning ms-1" th:text="${pendingCollegeCount}"
+                    th:title="|${pendingCollegeCount} waiting for approval|">2</span></a></li>
+            </ul>
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('COLLEGE')"
+                th:with="p=${currentPath ?: ''}">
+                <li class="nav-item"><a class="nav-link" th:href="@{/college}"
+                    th:classappend="${p == '/college'} ? 'active'" th:attr="aria-current=${p == '/college'} ? 'page'">Dashboard</a></li>
             </ul>
             <ul class="navbar-nav me-auto" sec:authorize="!isAuthenticated()"></ul>
 

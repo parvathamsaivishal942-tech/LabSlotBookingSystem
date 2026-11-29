@@ -5,7 +5,7 @@ rem terminals (like VS Code's) that were opened before the variables were create
 setlocal
 pushd "%~dp0"
 
-for %%V in (LABSLOT_DB_PASSWORD LABSLOT_DB_USERNAME LABSLOT_DB_URL LABSLOT_ADMIN_EMAIL LABSLOT_ADMIN_PASSWORD) do (
+for %%V in (LABSLOT_DB_PASSWORD LABSLOT_DB_USERNAME LABSLOT_DB_URL LABSLOT_ADMIN_EMAIL LABSLOT_ADMIN_PASSWORD LABSLOT_COLLEGE_PASSWORD) do (
     for /f "skip=2 tokens=2,*" %%A in ('reg query HKCU\Environment /v %%V 2^>nul') do set "%%V=%%B"
 )
 

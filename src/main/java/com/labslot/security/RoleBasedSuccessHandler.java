@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** After logging in, students go to their home page and admins go to theirs. */
+/** After logging in, each role goes to its own home page. */
 @Component
 public class RoleBasedSuccessHandler implements AuthenticationSuccessHandler {
 
@@ -20,8 +20,13 @@ public class RoleBasedSuccessHandler implements AuthenticationSuccessHandler {
     }
 
     public static String homeFor(Authentication authentication) {
-        boolean admin = authentication.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-        return admin ? "/admin" : "/student";
+        for (var authority : authentication.getAuthorities()) {
+            switch (authority.getAuthority()) {
+                case "ROLE_ADMIN": return "/admin";
+                case "ROLE_COLLEGE": return "/college";
+                default: break;
+            }
+        }
+        return "/student";
     }
 }

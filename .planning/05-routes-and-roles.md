@@ -47,11 +47,25 @@ Every POST needs a valid CSRF token, which Thymeleaf adds automatically to `th:a
 | GET | `/admin/slots/new?labId=` | Add-slot form | part of `/admin` |
 | POST | `/admin/slots` | Create a slot | `/admin/slot` |
 
+## COLLEGE (added in Phase 9, D-23)
+
+| Method | URL | Purpose |
+|---|---|---|
+| GET | `/register/college` | "Register your college" form (public) |
+| POST | `/register/college` | Create a PENDING college and its account (public) |
+| GET | `/college` | College dashboard. Shows a "not active" page if the college was suspended mid-session. |
+| GET | `/admin/colleges?status=` | Main admin: colleges filtered by status. Opens on Pending when any are waiting. |
+| POST | `/admin/colleges/{id}/approve` · `reject` · `suspend` · `reactivate` | Main admin: change a college's status |
+
+Phase 10 adds `/college/labs`, `/college/slots` and `/college/bookings`.
+
 ## Access rules in `SecurityConfig`
 
 ```
-/, /login, /register, /css/**, /webjars/**, /error   → permitAll
+/, /login, /register, /register/college,
+/css/**, /webjars/**, /error                         → permitAll
 /admin/**                                            → hasRole("ADMIN")
+/college/**                                          → hasRole("COLLEGE")
 everything else                                      → hasRole("STUDENT")
 ```
 

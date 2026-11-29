@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.labslot.domain.AppUser;
 import com.labslot.domain.BookingStatus;
 import com.labslot.domain.College;
+import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Lab;
 import com.labslot.dto.view.CollegeLabsView;
 import com.labslot.dto.view.CollegeView;
@@ -53,16 +54,18 @@ public class CatalogService {
         this.clock = clock;
     }
 
-    /** Every college except the student's own, with how many labs each has. */
+    /** Every ACTIVE college except the student's own, with how many labs each has (R1, R12). */
     public List<CollegeView> collegesFor(Long studentId) {
         Long homeCollegeId = homeCollegeId(studentId);
-        return colleges.findByIdNotOrderByNameAsc(homeCollegeId).stream()
+        return colleges.findByStatusAndIdNotOrderByNameAsc(CollegeStatus.ACTIVE, homeCollegeId).stream()
                 .map(c -> CollegeView.of(c, labs.countByCollegeId(c.getId())))
                 .toList();
     }
 
     public CollegeLabsView labsAt(Long collegeId, Long studentId) {
+        // A college that isn't ACTIVE looks the same as one that doesn't exist (R12).
         College college = colleges.findById(collegeId)
+                .filter(College::isActive)
                 .orElseThrow(() -> new NotFoundException("We couldn't find that college."));
         refuseOwnCollege(college.getId(), studentId);
 
@@ -77,6 +80,7 @@ public class CatalogService {
     /** Slots that haven't started yet, earliest first, marking the ones this student already requested. */
     public LabSlotsView slotsFor(Long labId, Long studentId) {
         Lab lab = labs.findWithCollegeById(labId)
+                .filter(l -> l.getCollege().isActive())
                 .orElseThrow(() -> new NotFoundException("We couldn't find that lab."));
         refuseOwnCollege(lab.getCollege().getId(), studentId);
 

@@ -56,4 +56,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     long countByStudentIdAndStatus(Long studentId, BookingStatus status);
 
     long countByStatus(BookingStatus status);
+
+    /** Requests for one college's labs with this status, for the college dashboard. */
+    long countBySlotLabCollegeIdAndStatus(Long collegeId, BookingStatus status);
 }

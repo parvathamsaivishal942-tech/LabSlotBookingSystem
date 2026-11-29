@@ -21,6 +21,7 @@ import com.labslot.domain.AppUser;
 import com.labslot.domain.Booking;
 import com.labslot.domain.BookingStatus;
 import com.labslot.domain.College;
+import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Lab;
 import com.labslot.domain.Slot;
 
@@ -63,7 +64,7 @@ class RepositoryTest {
 
     @Test
     void studentsSeeEveryCollegeExceptTheirOwn() {
-        assertThat(colleges.findByIdNotOrderByNameAsc(cmr.getId()))
+        assertThat(colleges.findByStatusAndIdNotOrderByNameAsc(CollegeStatus.ACTIVE, cmr.getId()))
                 .extracting(College::getName)
                 .containsExactly("Example Institute of Technology");
     }

@@ -23,7 +23,8 @@ import com.labslot.repository.SlotRepository;
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:seedertest;MODE=MySQL;DB_CLOSE_DELAY=-1",
         "LABSLOT_ADMIN_EMAIL=Admin@LabSlot.local",
-        "LABSLOT_ADMIN_PASSWORD=seeded-admin-password"
+        "LABSLOT_ADMIN_PASSWORD=seeded-admin-password",
+        "LABSLOT_COLLEGE_PASSWORD=seeded-college-password"
 })
 @ActiveProfiles({"test", "dev"})
 class DevDataSeederTest {
@@ -42,9 +43,16 @@ class DevDataSeederTest {
         assertThat(labs.count()).isEqualTo(5);
         assertThat(slots.count()).isEqualTo(50);
 
+        // One college account per sample college (D-23), named after the college's first word.
+        AppUser cmr = users.findByEmail("labs@cmr.local").orElseThrow();
+        assertThat(cmr.getRole()).isEqualTo(Role.COLLEGE);
+        assertThat(cmr.getHomeCollege().getName()).isEqualTo("CMR Engineering College");
+        assertThat(passwordEncoder.matches("seeded-college-password", cmr.getPasswordHash())).isTrue();
+        assertThat(users.findByEmail("labs@example.local")).isPresent();
+
         seeder.run(new DefaultApplicationArguments());
 
-        assertThat(users.count()).isEqualTo(1);
+        assertThat(users.count()).isEqualTo(3);
         assertThat(labs.count()).isEqualTo(5);
         assertThat(slots.count()).isEqualTo(50);
     }

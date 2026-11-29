@@ -209,6 +209,7 @@ You don't create any tables yourself. **Flyway** builds them on the first start.
 | `LABSLOT_DB_URL` | no | `jdbc:mysql://localhost:3306/labslot?serverTimezone=Asia/Kolkata` (default) | Database address |
 | `LABSLOT_ADMIN_EMAIL` | for an admin | `admin@labslot.local` | The admin account created on first start |
 | `LABSLOT_ADMIN_PASSWORD` | for an admin | `another-strong-password` | That admin's password |
+| `LABSLOT_COLLEGE_PASSWORD` | optional | `college-demo-password` | Dev profile only: creates a sample college account, `labs@<first word of college>.local`, for each active college |
 
 Windows (PowerShell). These persist for your user. Open a new terminal afterwards.
 

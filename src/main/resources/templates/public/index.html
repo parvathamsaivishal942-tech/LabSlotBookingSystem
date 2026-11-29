@@ -16,9 +16,17 @@
             You can track every request in one place.
         </p>
 
-        <div class="d-flex flex-wrap gap-2" sec:authorize="!isAuthenticated()">
-            <a class="btn btn-primary btn-lg" th:href="@{/register}">Create a student account</a>
-            <a class="btn btn-outline-secondary btn-lg" th:href="@{/login}">Log in</a>
+        <div sec:authorize="!isAuthenticated()">
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-lg" th:href="@{/register}">Create a student account</a>
+                <a class="btn btn-outline-secondary btn-lg" th:href="@{/login}">Log in</a>
+            </div>
+            <p class="text-muted mt-3 mb-0">
+                Have labs to share? <a th:href="@{/register/college}">Register your college</a>
+            </p>
+        </div>
+        <div sec:authorize="hasRole('COLLEGE')">
+            <a class="btn btn-primary btn-lg" th:href="@{/college}">Go to my college dashboard</a>
         </div>
         <div sec:authorize="hasRole('STUDENT')">
             <a class="btn btn-primary btn-lg" th:href="@{/student}">Go to my home page</a>

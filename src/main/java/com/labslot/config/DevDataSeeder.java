@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.springframework.util.StringUtils;
 
 import com.labslot.domain.AppUser;
 import com.labslot.domain.College;
+import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Lab;
 import com.labslot.domain.Role;
 import com.labslot.domain.Slot;
@@ -49,11 +51,14 @@ public class DevDataSeeder implements ApplicationRunner {
     private final Clock clock;
     private final String adminEmail;
     private final String adminPassword;
+    private final String collegePassword;
 
     public DevDataSeeder(AppUserRepository users, CollegeRepository colleges, LabRepository labs,
             SlotRepository slots, PasswordEncoder passwordEncoder, Clock clock,
             @Value("${LABSLOT_ADMIN_EMAIL:}") String adminEmail,
-            @Value("${LABSLOT_ADMIN_PASSWORD:}") String adminPassword) {
+            @Value("${LABSLOT_ADMIN_PASSWORD:}") String adminPassword,
+            @Value("${LABSLOT_COLLEGE_PASSWORD:}") String collegePassword) {
+        this.collegePassword = collegePassword;
         this.users = users;
         this.colleges = colleges;
         this.labs = labs;
@@ -69,6 +74,30 @@ public class DevDataSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         seedAdmin();
         seedLabsAndSlots();
+        seedCollegeAccounts();
+    }
+
+    /**
+     * One COLLEGE account per active college, for example labs@cmr.local for "CMR Engineering College".
+     * Uses LABSLOT_COLLEGE_PASSWORD; skipped if that isn't set or any college account already exists.
+     */
+    private void seedCollegeAccounts() {
+        if (users.existsByRole(Role.COLLEGE)) {
+            return;
+        }
+        if (!StringUtils.hasText(collegePassword)) {
+            log.info("No sample college accounts created. Set LABSLOT_COLLEGE_PASSWORD and restart to create them.");
+            return;
+        }
+        String hash = passwordEncoder.encode(collegePassword);
+        for (College college : colleges.findByStatusOrderByNameAsc(CollegeStatus.ACTIVE)) {
+            String slug = college.getName().split("\\s+")[0].toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+            String email = "labs@" + slug + ".local";
+            if (!users.existsByEmail(email)) {
+                users.save(AppUser.collegeAccount("Lab Coordinator", email, hash, college));
+                log.info("Created college account {} for {}", email, college.getName());
+            }
+        }
     }
 
     private void seedAdmin() {

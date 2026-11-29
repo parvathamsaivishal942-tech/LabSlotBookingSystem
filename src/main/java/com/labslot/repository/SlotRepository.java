@@ -37,6 +37,8 @@ public interface SlotRepository extends JpaRepository<Slot, Long> {
 
     long countByLabIdAndDateGreaterThanEqual(Long labId, LocalDate from);
 
+    long countByLabCollegeIdAndDateGreaterThanEqual(Long collegeId, LocalDate from);
+
     /** Slots for one lab from a date onwards, earliest first. The service hides ones that already started. */
     @Query("select s from Slot s where s.lab.id = :labId and s.date >= :from order by s.date, s.startTime")
     List<Slot> findUpcoming(@Param("labId") Long labId, @Param("from") LocalDate from);

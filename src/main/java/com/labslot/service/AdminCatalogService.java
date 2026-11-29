@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,16 +13,22 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.labslot.domain.AppUser;
 import com.labslot.domain.College;
+import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Lab;
+import com.labslot.domain.Role;
 import com.labslot.domain.Slot;
 import com.labslot.dto.CollegeForm;
 import com.labslot.dto.LabForm;
 import com.labslot.dto.SlotForm;
+import com.labslot.dto.view.AdminCollegeView;
 import com.labslot.dto.view.AdminLabView;
 import com.labslot.dto.view.CollegeView;
 import com.labslot.dto.view.LabView;
 import com.labslot.exception.FieldRuleException;
+import com.labslot.exception.NotFoundException;
+import com.labslot.repository.AppUserRepository;
 import com.labslot.repository.CollegeRepository;
 import com.labslot.repository.LabRepository;
 import com.labslot.repository.SlotRepository;
@@ -35,12 +43,15 @@ public class AdminCatalogService {
     private final CollegeRepository colleges;
     private final LabRepository labs;
     private final SlotRepository slots;
+    private final AppUserRepository users;
     private final Clock clock;
 
-    public AdminCatalogService(CollegeRepository colleges, LabRepository labs, SlotRepository slots, Clock clock) {
+    public AdminCatalogService(CollegeRepository colleges, LabRepository labs, SlotRepository slots,
+            AppUserRepository users, Clock clock) {
         this.colleges = colleges;
         this.labs = labs;
         this.slots = slots;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -70,6 +81,74 @@ public class AdminCatalogService {
     @Transactional(readOnly = true)
     public List<LabView> allLabs() {
         return labs.findAllByOrderByCollegeNameAscNameAsc().stream().map(LabView::of).toList();
+    }
+
+    /** The admin's college list, with each college's account. A null status means every status. */
+    @Transactional(readOnly = true)
+    public List<AdminCollegeView> collegesForAdmin(CollegeStatus status) {
+        Map<Long, AppUser> accounts = new HashMap<>();
+        for (AppUser account : users.findByRole(Role.COLLEGE)) {
+            accounts.put(account.getHomeCollege().getId(), account);
+        }
+        List<College> rows = status == null
+                ? colleges.findAllByOrderByNameAsc()
+                : colleges.findByStatusOrderByNameAsc(status);
+        return rows.stream()
+                .map(c -> AdminCollegeView.of(c, labs.countByCollegeId(c.getId()), accounts.get(c.getId())))
+                .toList();
+    }
+
+    /** How many colleges have each status, for the filter tabs. */
+    @Transactional(readOnly = true)
+    public Map<CollegeStatus, Long> collegeCounts() {
+        Map<CollegeStatus, Long> counts = new EnumMap<>(CollegeStatus.class);
+        for (CollegeStatus s : CollegeStatus.values()) {
+            counts.put(s, colleges.countByStatus(s));
+        }
+        return counts;
+    }
+
+    /** For the badge next to "Colleges" in the main admin's navbar. */
+    @Transactional(readOnly = true)
+    public long pendingCollegeCount() {
+        return colleges.countByStatus(CollegeStatus.PENDING);
+    }
+
+    /** PENDING or REJECTED → ACTIVE. The college's account can log in from now on (D-25). */
+    @Transactional
+    public College approveCollege(Long collegeId) {
+        College college = findCollege(collegeId);
+        college.approve();
+        return college;
+    }
+
+    /** PENDING → REJECTED. */
+    @Transactional
+    public College rejectCollege(Long collegeId) {
+        College college = findCollege(collegeId);
+        college.reject();
+        return college;
+    }
+
+    /** ACTIVE → SUSPENDED. Students stop seeing it and its account can't log in (R12). */
+    @Transactional
+    public College suspendCollege(Long collegeId) {
+        College college = findCollege(collegeId);
+        college.suspend();
+        return college;
+    }
+
+    /** SUSPENDED → ACTIVE. */
+    @Transactional
+    public College reactivateCollege(Long collegeId) {
+        College college = findCollege(collegeId);
+        college.reactivate();
+        return college;
+    }
+
+    private College findCollege(Long collegeId) {
+        return colleges.findById(collegeId)
+                .orElseThrow(() -> new NotFoundException("We couldn't find that college."));
     }
 
     @Transactional

@@ -19,20 +19,27 @@ import com.labslot.domain.Role;
 public class AppUserDetails implements UserDetails {
 
     @Serial
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 2L;
 
     private final Long id;
     private final String email;
     private final String displayName;
     private final String passwordHash;
     private final Role role;
+    /** The student's home college or the college a COLLEGE account manages. Null for the main admin. */
+    private final Long collegeId;
+    /** False for a college account whose college isn't ACTIVE yet (R12, D-25). */
+    private final boolean enabled;
 
+    /** The user's homeCollege must be loaded (AppUserDetailsService does this). */
     public AppUserDetails(AppUser user) {
         this.id = user.getId();
         this.email = user.getEmail();
         this.displayName = user.getName();
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole();
+        this.collegeId = user.getHomeCollege() == null ? null : user.getHomeCollege().getId();
+        this.enabled = !user.isCollege() || user.getHomeCollege().isActive();
     }
 
     public Long getId() {
@@ -45,6 +52,10 @@ public class AppUserDetails implements UserDetails {
 
     public Role getRole() {
         return role;
+    }
+
+    public Long getCollegeId() {
+        return collegeId;
     }
 
     public boolean isAdmin() {
@@ -65,5 +76,10 @@ public class AppUserDetails implements UserDetails {
     @Override
     public String getUsername() {
         return email;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return enabled;
     }
 }

@@ -1,7 +1,7 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Status:** Phases 0–8 are complete. **Phases 9–12 are designed and approved, but not started:** college accounts, college-managed labs, lab archiving, and student reports with blocking. See [ROADMAP.md](ROADMAP.md) and decisions D-23 to D-31.
+**Status:** Phases 0–9 are complete. **Phase 9 (college accounts) is done.** Phases 10–12 are approved and next: colleges managing labs and approving bookings, lab archiving, and student reports with blocking. See [ROADMAP.md](ROADMAP.md) and decisions D-23 to D-31.
 **Repository:** public on GitHub, `parvathamsaivishal942-tech/LabSlotBookingSystem`, branch `main` (remote `origin`). This is the only repo; the old private copy was deleted on 2026-11-29.
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work (D-02).
 
@@ -35,7 +35,9 @@ Rules R10 (no approving after the slot starts) and R11 (no overlapping slots) we
 ## How to run
 
 - Open a **new** terminal so it picks up the environment variables, then run `.\mvnw.cmd spring-boot:run` and open http://localhost:8081.
+- Easiest start on Windows: `.\run-dev.cmd`. It loads the saved `LABSLOT_*` variables itself.
 - Admin login: `admin@labslot.local`. The password is in the Windows user environment variable `LABSLOT_ADMIN_PASSWORD`. To see it, run `[Environment]::GetEnvironmentVariable('LABSLOT_ADMIN_PASSWORD','User')`.
+- Sample college logins: `labs@cmr.local`, `labs@example.local` and `labs@kmit.local`. The shared password is in `LABSLOT_COLLEGE_PASSWORD` (set 2026-11-29).
 - Tests: `.\mvnw.cmd test`. Tests plus coverage: `.\mvnw.cmd verify`.
 
 ## Next: Phases 9–11 (approved 2026-11-29)

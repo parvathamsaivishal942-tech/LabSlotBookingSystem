@@ -8,40 +8,104 @@
 <main class="container py-4">
     <div th:replace="~{fragments/flash :: messages}"></div>
 
-    <h1 class="h3 fw-semibold mb-4">Colleges</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <h1 class="h3 fw-semibold mb-0">Colleges</h1>
+        <ul class="nav nav-pills">
+            <li class="nav-item" th:each="s : ${statuses}">
+                <a class="nav-link" th:classappend="${filter == s.name()} ? 'active'"
+                   th:attr="aria-current=${filter == s.name()} ? 'page'"
+                   th:href="@{/admin/colleges(status=${s.name()})}"
+                   th:text="|${#strings.capitalize(#strings.toLowerCase(s.name()))} (${counts.get(s)})|">Pending (1)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${filter == 'ALL'} ? 'active'"
+                   th:attr="aria-current=${filter == 'ALL'} ? 'page'"
+                   th:href="@{/admin/colleges(status='ALL')}">All</a>
+            </li>
+        </ul>
+    </div>
 
     <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card">
+        <div class="col-lg-8">
+            <div class="card" th:unless="${#lists.isEmpty(colleges)}">
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
                         <tr>
                             <th scope="col">College</th>
-                            <th scope="col">Location</th>
+                            <th scope="col">College account</th>
                             <th scope="col">Labs</th>
-                            <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="c : ${colleges}">
-                            <td th:text="${c.name}">Example Institute of Technology</td>
-                            <td th:text="${c.location}">Hyderabad</td>
-                            <td th:text="${c.labCount}">3</td>
+                            <td>
+                                <div th:text="${c.name}">Vardhaman College</div>
+                                <div class="text-muted small" th:text="${c.location}">Hyderabad</div>
+                            </td>
+                            <td>
+                                <th:block th:if="${c.hasAccount()}">
+                                    <div th:text="${c.contactName}">Anita Rao</div>
+                                    <div class="text-muted small text-break" th:text="${c.contactEmail}">labs@vardhaman.edu</div>
+                                </th:block>
+                                <span th:unless="${c.hasAccount()}" class="text-muted small">None (added by admin)</span>
+                            </td>
+                            <td th:text="${c.labCount}">0</td>
+                            <td th:switch="${c.status.name()}">
+                                <span th:case="'PENDING'" class="badge rounded-pill text-bg-warning">Pending</span>
+                                <span th:case="'ACTIVE'" class="badge rounded-pill text-bg-success">Active</span>
+                                <span th:case="'SUSPENDED'" class="badge rounded-pill text-bg-secondary">Suspended</span>
+                                <span th:case="'REJECTED'" class="badge rounded-pill text-bg-danger">Rejected</span>
+                            </td>
                             <td class="text-end">
-                                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/labs/new(collegeId=${c.id})}">Add lab</a>
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                    <form th:if="${c.status.name() == 'PENDING' or c.status.name() == 'REJECTED'}"
+                                          th:action="@{/admin/colleges/{id}/approve(id=${c.id})}" method="post" class="m-0">
+                                        <input type="hidden" name="status" th:value="${filter}">
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                    <form th:if="${c.status.name() == 'PENDING'}"
+                                          th:action="@{/admin/colleges/{id}/reject(id=${c.id})}" method="post" class="m-0">
+                                        <input type="hidden" name="status" th:value="${filter}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                    <form th:if="${c.status.name() == 'ACTIVE'}"
+                                          th:action="@{/admin/colleges/{id}/suspend(id=${c.id})}" method="post" class="m-0">
+                                        <input type="hidden" name="status" th:value="${filter}">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Suspend</button>
+                                    </form>
+                                    <form th:if="${c.status.name() == 'SUSPENDED'}"
+                                          th:action="@{/admin/colleges/{id}/reactivate(id=${c.id})}" method="post" class="m-0">
+                                        <input type="hidden" name="status" th:value="${filter}">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
+            <div class="card" th:if="${#lists.isEmpty(colleges)}">
+                <div class="card-body text-muted" th:if="${filter == 'PENDING'}">
+                    No colleges are waiting. When a college registers, it appears here for you to approve or reject.
+                </div>
+                <div class="card-body text-muted" th:unless="${filter == 'PENDING'}">
+                    No colleges with this status.
+                </div>
+            </div>
+            <p class="text-muted small mt-2 mb-0">
+                Students only see active colleges. A college's account can log in only while its college is active.
+            </p>
         </div>
 
-        <div class="col-lg-5">
+        <div class="col-lg-4">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h5 fw-semibold mb-3">Add a college</h2>
+                    <h2 class="h5 fw-semibold mb-1">Add a college</h2>
+                    <p class="text-muted small mb-3">Active straight away, with no college account. Colleges can also register themselves.</p>
                     <form th:action="@{/admin/colleges}" th:object="${form}" method="post" novalidate>
                         <div class="mb-3">
                             <label for="name" class="form-label">Name</label>

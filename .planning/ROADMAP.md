@@ -81,16 +81,17 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] JaCoCo coverage report (`mvnw verify`): 94.4% of lines and 78% of branches
 - [x] `DevDataSeederTest` on its own H2 database, so seed data can't leak into other tests
 
-## Phase 9: College accounts (planned, D-23, D-25)
+## Phase 9: College accounts (done, D-23, D-25)
 
-- [ ] Flyway `V3`: `colleges.status`, role `COLLEGE`, `labs.status` with archive fields, `bookings.cancel_reason`
-- [ ] "Register your college" page: college name, location, contact name, email, password. The college and its account start PENDING.
-- [ ] Login: a pending, rejected or suspended college can't log in and sees a clear message. Links to both registration pages on the login page.
-- [ ] Main admin: a Colleges page with a Pending tab, plus Approve, Reject and Suspend
-- [ ] Students only see and choose ACTIVE colleges (R12)
-- [ ] College dashboard shell at `/college`, and security rules for `/college/**`
-- [ ] Dev seeder: a sample college account for each sample college
-- [ ] Tests, then commit and push
+- [x] Flyway `V3`: `colleges.status`, role `COLLEGE`, `labs.status` with archive fields, `bookings.cancel_reason`. Runs on both MySQL and H2.
+- [x] "Register your college" page: college name, location, contact name, email, password. The college and its account start PENDING.
+- [x] Login: a pending, rejected or suspended college can't log in. The "not active" message appears only after a correct password (the enabled check was moved after the password check, S12). Links to both registration pages on the login page.
+- [x] Main admin: a Colleges page with status tabs and counts, plus Approve, Reject, Suspend and Reactivate. The navbar badge shows pending colleges.
+- [x] Students only see and choose ACTIVE colleges, and can't book at an inactive one (R12)
+- [x] College dashboard at `/college` (labs, upcoming slots, pending requests), and security rules for `/college/**`. A college suspended mid-session sees a "not active" page.
+- [x] Dev seeder: a sample college account `labs@<first word>.local` for each active college, using `LABSLOT_COLLEGE_PASSWORD`
+- [x] Tests: `CollegeTest` (4), `CollegeAccountsTest` (12), plus updated `DevDataSeederTest`. 117 tests in total, all passing
+- [x] Checked on MySQL: V3 migration, seeded college login, register, pending login (right and wrong password), admin approval, then login. The test college was removed afterwards.
 
 ## Phase 10: Colleges manage their labs and approve bookings (planned, D-24, D-26)
 

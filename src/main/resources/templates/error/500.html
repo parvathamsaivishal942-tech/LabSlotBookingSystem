@@ -17,6 +17,7 @@
         </p>
         <a class="btn btn-primary" sec:authorize="hasRole('STUDENT')" th:href="@{/student}">Back to my home page</a>
         <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Back to the admin area</a>
+        <a class="btn btn-primary" sec:authorize="hasRole('COLLEGE')" th:href="@{/college}">Back to my college dashboard</a>
         <a class="btn btn-primary" sec:authorize="!isAuthenticated()" th:href="@{/}">Back to the start page</a>
     </div>
 </main>

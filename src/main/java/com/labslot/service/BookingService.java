@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.labslot.domain.AppUser;
 import com.labslot.domain.Booking;
 import com.labslot.domain.BookingStatus;
+import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Slot;
 import com.labslot.dto.view.AdminBookingView;
 import com.labslot.dto.view.BookingView;
@@ -65,6 +66,9 @@ public class BookingService {
 
         if (slot.isAtCollege(student.getHomeCollege())) {                                     // R1
             throw new BookingRuleException(CatalogService.OWN_COLLEGE_MESSAGE);
+        }
+        if (!slot.getLab().getCollege().isActive()) {                                          // R12
+            throw new BookingRuleException("This college isn't taking bookings right now.");
         }
         if (slot.hasStartedAt(now)) {                                                          // R2
             throw new BookingRuleException("This slot has already started. Choose a later one.");
@@ -159,7 +163,7 @@ public class BookingService {
         BookingView next = upcoming.stream().filter(b -> b.status() == BookingStatus.APPROVED).findFirst().orElse(null);
 
         Long homeId = student.getHomeCollege().getId();
-        var otherColleges = colleges.findByIdNotOrderByNameAsc(homeId);
+        var otherColleges = colleges.findByStatusAndIdNotOrderByNameAsc(CollegeStatus.ACTIVE, homeId);
         long labsAvailable = otherColleges.stream().mapToLong(c -> labs.countByCollegeId(c.getId())).sum();
 
         return new StudentHomeView(student.getName(), student.getHomeCollege().getName(),
