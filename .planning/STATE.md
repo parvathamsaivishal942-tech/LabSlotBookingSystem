@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-29
 **Status:** **All phases (0–8) are complete.** See [ROADMAP.md](ROADMAP.md).
-**Repository:** public on GitHub, `parvathamsaivishal942-tech/LabSlotBookingSystem`, branch `main` (remote `origin`). A private copy, `lab-slot-booking-system`, is the remote `private`.
+**Repository:** public on GitHub, `parvathamsaivishal942-tech/LabSlotBookingSystem`, branch `main` (remote `origin`). This is the only repo; the old private copy was deleted on 2026-11-29.
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work (D-02).
 
 ## What exists now
