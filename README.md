@@ -241,6 +241,21 @@ On first start in the `dev` profile (the default), the app creates:
 - the admin account from `LABSLOT_ADMIN_EMAIL` and `LABSLOT_ADMIN_PASSWORD`
 - 2 colleges, 5 sample labs, and 50 slots over the next 5 days
 
+### Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| `'\mvnw.cmd' is not recognized` | The leading dot is missing | Run `.\mvnw.cmd spring-boot:run`, starting with `.\` |
+| `Access denied for user 'labslot'@'localhost'`, then `BUILD FAILURE … exit code: 1` | The terminal doesn't have the environment variables. Terminals inside VS Code keep the environment VS Code started with, so a new terminal isn't enough. | Quit VS Code completely and reopen it. Or load the variables into the current PowerShell terminal (snippet below). |
+| `Could not resolve placeholder 'LABSLOT_DB_PASSWORD'` | The variable isn't set at all | Set it as in step 3 |
+| Browser shows `ERR_CONNECTION_REFUSED` | The app isn't running, usually because it stopped with one of the errors above | Check the terminal for the first `ERROR` line |
+
+Load the user variables into the current PowerShell terminal without restarting:
+
+```powershell
+foreach ($n in 'LABSLOT_DB_PASSWORD','LABSLOT_ADMIN_EMAIL','LABSLOT_ADMIN_PASSWORD') { Set-Item "Env:$n" ([Environment]::GetEnvironmentVariable($n,'User')) }
+```
+
 ### 5. Try it
 
 1. **Register** a student at `/register`, choosing *CMR Engineering College*.
