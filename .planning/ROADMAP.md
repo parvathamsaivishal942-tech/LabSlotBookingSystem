@@ -81,7 +81,7 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] JaCoCo coverage report (`mvnw verify`): 94.4% of lines and 78% of branches
 - [x] `DevDataSeederTest` on its own H2 database, so seed data can't leak into other tests
 
-## Phase 8: Documentation
+## Phase 8: Documentation (done)
 
-- [ ] Rewrite the root `README.md`: setup, environment variables, screenshots, architecture summary
-- [ ] Update the architecture guide if the design changed during the build
+- [x] Rewrite the root `README.md`: features, screenshots, architecture and data-model diagrams (Mermaid), business rules, security, setup with environment variables, tests, project structure, before and after, future work
+- [x] Update the architecture guide: lock-first booking code, `Booking.pending` takes the seat, and approve only before the slot starts
