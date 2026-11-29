@@ -1,0 +1,62 @@
+# Decisions
+
+Add new entries at the bottom. Never delete an entry. If a decision changes, add a new one and mark the old one "Replaced by D-xx".
+
+---
+
+### D-01: Keep server-rendered pages with Thymeleaf and Bootstrap 5
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** One app and one deploy, with CSRF protection and sessions working out of the box. A React front end would roughly double the work and add token handling and CORS for little gain in a portfolio project.
+**Rejected:** a React single-page app with a REST API; Thymeleaf with htmx.
+
+### D-02: Aim at a college or portfolio project, not a real deployment
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** This is how the project will be used. Clean code, tests and docs come before hosting, email notifications and monitoring.
+
+### D-03: Split the code into layers: controller, service, repository
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Today `WebController` does every job, which makes bugs hard to find and the code impossible to test. Each layer now gets one job, and it may only call the layer directly below it.
+
+### D-04: Use Spring Data JPA instead of JdbcTemplate
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Typed entities instead of `Map<String,Object>`, query methods named after what they fetch, and business rules that can live on the entity itself (for example `Booking.cancelByStudent()`).
+
+### D-05: Use Flyway to build the database
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Today `schema.sql` runs on every start. Flyway's numbered migrations run once each, in order, so schema changes are versioned and repeatable.
+
+### D-06: Start from a fresh `labslot` database
+**Date:** 2026-11-29 · **Status:** Accepted (Q4)
+**Why:** The current `lab_booking_vscode` database holds only seed data. Starting fresh avoids Flyway baselining. The old database is left untouched as a backup.
+
+### D-07: Keep students and admins in one `users` table with a `role` column
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Spring Security then needs only one login page and one user lookup. `home_college_id` is required for students and empty for admins.
+
+### D-08: Lock the slot row while booking
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Two students taking the last seat, or a double-clicked cancel, must not corrupt the seat count. `BookingService` loads the slot with a `PESSIMISTIC_WRITE` lock inside a `@Transactional` method. This is easier to explain than optimistic locking with `@Version` and retries, and it is plenty fast at this scale.
+
+### D-09: Allow at most one active booking per student per slot, enforced in the service
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Today's `UNIQUE(student_id, slot_id)` also blocks rebooking after a cancel. A booking is "active" when it is PENDING or APPROVED. MySQL has no partial unique indexes, so the service checks for an active booking while it holds the slot lock (D-08).
+
+### D-10: Run tests on H2 in MySQL mode, not Testcontainers
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Docker isn't installed. H2 runs in memory and starts in seconds. The trade-off is that MySQL-specific behaviour, such as locking details, isn't tested exactly.
+
+### D-11: Create the admin account with a dev-only seeder, not a SQL insert
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** A password hash or a default password should never be in a migration file. When the `dev` profile is active, a seeder creates the admin from the `LABSLOT_ADMIN_USERNAME` and `LABSLOT_ADMIN_PASSWORD` environment variables, but only if no admin exists yet.
+
+### D-12: Students can cancel an approved booking until the slot starts
+**Date:** 2026-11-29 · **Status:** Accepted (Q1)
+**Why:** This is the simplest rule to explain and to test. "Starts" means the slot's date and start time in Asia/Kolkata time. A PENDING booking can also be cancelled until the slot starts.
+
+### D-13: Admins can't cancel bookings in the first version
+**Date:** 2026-11-29 · **Status:** Accepted (Q2)
+**Why:** Admins only approve or reject PENDING bookings. Cancelling an approved booking for a closed lab would need a reason and a way to tell the student. That's future work, and the README will list it.
+
+### D-14: Admins manage every college
+**Date:** 2026-11-29 · **Status:** Accepted (Q3)
+**Why:** This matches today's app and keeps roles simple: there is one ADMIN role with no college attached. Admins tied to a single college are future work.

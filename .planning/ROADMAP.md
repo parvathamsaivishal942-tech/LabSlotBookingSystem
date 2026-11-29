@@ -1,0 +1,65 @@
+# Roadmap
+
+Each phase ends with a working app and a Git commit. Don't start a phase until the one before it is committed.
+
+## Phase 0: Setup
+
+- [ ] Install Git
+- [ ] `git init` and commit the original code as `baseline: original app`
+- [ ] Add the Maven Wrapper (`mvnw`, `mvnw.cmd`, `.mvn/`)
+- [ ] Check that `./mvnw spring-boot:run` starts the original app
+
+## Phase 1: Design (done)
+
+- [x] Analyse the current app
+- [x] Choose the tech stack
+- [x] Propose the architecture
+- [x] Choose the UI direction and draw screen previews
+- [x] Create the `.planning/` folder
+- [x] Review the domain model, routes and UI plan
+- [x] Settle the open questions in [STATE.md](STATE.md)
+
+## Phase 2: Foundation
+
+- [ ] Update `pom.xml`: Security, Data JPA, Validation, Flyway, Lombok, WebJars Bootstrap, and test dependencies
+- [ ] Replace `application.properties` with `application.yml`, `application-dev.yml` and `application-test.yml`
+- [ ] Read the database password from the `LABSLOT_DB_PASSWORD` environment variable
+- [ ] Create a MySQL user `labslot` with access only to the `labslot` database
+- [ ] Add Flyway `V1__create_tables.sql` and `V2__seed_colleges.sql`
+- [ ] Delete `schema.sql`
+- [ ] Create the entities: `College`, `Lab`, `Slot`, `Booking`, `AppUser`, `BookingStatus`, `Role`
+- [ ] Create the repositories
+
+## Phase 3: Security
+
+- [ ] `SecurityConfig`: route rules, form login, logout as a POST, CSRF
+- [ ] `AppUserDetailsService` with BCrypt password checks
+- [ ] Registration with a validated `RegisterForm`
+- [ ] A dev-only seeder that creates the admin account from environment variables
+- [ ] One shared login page for students and admins, which sends each to their own home page
+
+## Phase 4: Student features
+
+- [ ] `BookingService` with every rule in [04-domain-model.md](04-domain-model.md)
+- [ ] Controllers for home, colleges, labs, slots and bookings
+- [ ] A confirm step before cancelling
+
+## Phase 5: Admin features
+
+- [ ] Booking requests with a status filter, plus approve and reject
+- [ ] Manage colleges, labs and slots, with validated forms (`LabForm`, `SlotForm`)
+
+## Phase 6: UI and errors
+
+- [ ] A shared `layout.html` with the navbar and flash messages
+- [ ] Rebuild every page in Bootstrap 5 (see [06-ui-plan.md](06-ui-plan.md))
+- [ ] `GlobalExceptionHandler` and friendly error pages for 403, 404 and 500
+
+## Phase 7: Tests
+
+- [ ] Every test listed in [08-testing.md](08-testing.md)
+
+## Phase 8: Documentation
+
+- [ ] Rewrite the root `README.md`: setup, environment variables, screenshots, architecture summary
+- [ ] Update the architecture guide if the design changed during the build
