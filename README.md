@@ -228,6 +228,14 @@ export LABSLOT_ADMIN_PASSWORD='another-strong-password'
 
 ### 4. Start the app
 
+On Windows, the simplest way is the helper script. It loads your saved `LABSLOT_*` variables itself, so it works in any terminal, including VS Code terminals opened before you set them:
+
+```powershell
+.\run-dev.cmd
+```
+
+Or call Maven directly:
+
 ```powershell
 .\mvnw.cmd spring-boot:run      # Windows
 ```
@@ -246,7 +254,7 @@ On first start in the `dev` profile (the default), the app creates:
 | What you see | Why | Fix |
 |---|---|---|
 | `'\mvnw.cmd' is not recognized` | The leading dot is missing | Run `.\mvnw.cmd spring-boot:run`, starting with `.\` |
-| `Access denied for user 'labslot'@'localhost'`, then `BUILD FAILURE … exit code: 1` | The terminal doesn't have the environment variables. Terminals inside VS Code keep the environment VS Code started with, so a new terminal isn't enough. | Quit VS Code completely and reopen it. Or load the variables into the current PowerShell terminal (snippet below). |
+| `Access denied for user 'labslot'@'localhost'`, then `BUILD FAILURE … exit code: 1` | The terminal doesn't have the environment variables. Terminals inside VS Code keep the environment VS Code started with, so a new terminal isn't enough. | Run `.\run-dev.cmd` instead. Or quit VS Code completely and reopen it, or load the variables with the snippet below. |
 | `Could not resolve placeholder 'LABSLOT_DB_PASSWORD'` | The variable isn't set at all | Set it as in step 3 |
 | Browser shows `ERR_CONNECTION_REFUSED` | The app isn't running, usually because it stopped with one of the errors above | Check the terminal for the first `ERROR` line |
 
