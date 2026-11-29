@@ -21,18 +21,18 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Review the domain model, routes and UI plan
 - [x] Settle the open questions in [STATE.md](STATE.md)
 
-## Phase 2: Foundation
+## Phase 2: Foundation (done)
 
 - [x] Update `pom.xml`: Security, Data JPA, Validation, Flyway, WebJars Bootstrap, and test dependencies (no Lombok, D-15)
 - [x] Replace `application.properties` with `application.yml`, `application-dev.yml` and `application-test.yml`
 - [x] Read the database password from the `LABSLOT_DB_PASSWORD` environment variable
-- [ ] Create a MySQL user `labslot` with access only to the `labslot` database
+- [x] Create a MySQL user `labslot` with access only to the `labslot` database. Its password is in the Windows user environment variable `LABSLOT_DB_PASSWORD`.
 - [x] Add Flyway `V1__create_tables.sql` and `V2__seed_colleges.sql`
 - [x] Delete `schema.sql` and the old `WebController` (D-18)
 - [x] Create the entities: `College`, `Lab`, `Slot`, `Booking`, `AppUser`, `BookingStatus`, `Role`
 - [x] Create the repositories
 - [x] Tests: `SlotTest`, `BookingTest`, `RepositoryTest` and a context-load test (25 tests, all passing on H2)
-- [ ] Start the app against MySQL and confirm Flyway and Hibernate validation pass there too
+- [x] Start the app against MySQL and confirm Flyway and Hibernate validation pass there too. Both migrations applied and it started in about 12s. Every page returns 401 until Phase 3.
 
 ## Phase 3: Security
 
