@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Not found · LabSlot</title>
+</head>
+<body>
+<main class="container py-5">
+    <div class="text-center mx-auto" style="max-width: 520px">
+        <p class="text-muted fw-semibold mb-1">404</p>
+        <h1 class="h3 fw-semibold mb-3">We couldn't find that page</h1>
+        <p class="text-muted mb-4" th:text="${reason} ?: 'The link may be old, or the page may have moved.'">
+            The link may be old, or the page may have moved.
+        </p>
+        <a class="btn btn-primary" sec:authorize="hasRole('STUDENT')" th:href="@{/student}">Back to my home page</a>
+        <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Back to the admin area</a>
+        <a class="btn btn-primary" sec:authorize="!isAuthenticated()" th:href="@{/}">Back to the start page</a>
+    </div>
+</main>
+</body>
+</html>

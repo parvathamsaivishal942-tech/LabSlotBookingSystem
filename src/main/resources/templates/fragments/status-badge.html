@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* One badge style per status, used everywhere a booking status is shown (.planning/06-ui-plan.md). */-->
+<span th:fragment="badge(status)" th:switch="${status.name()}">
+    <span th:case="'PENDING'" class="badge rounded-pill text-bg-warning">Pending</span>
+    <span th:case="'APPROVED'" class="badge rounded-pill text-bg-success">Approved</span>
+    <span th:case="'REJECTED'" class="badge rounded-pill text-bg-danger">Rejected</span>
+    <span th:case="'CANCELLED'" class="badge rounded-pill text-bg-secondary">Cancelled</span>
+</span>
+</body>
+</html>

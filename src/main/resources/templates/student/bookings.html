@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>My bookings · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <h1 class="h3 fw-semibold mb-0">My bookings</h1>
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${view == 'upcoming'} ? 'active'"
+                   th:attr="aria-current=${view == 'upcoming'} ? 'page'"
+                   th:href="@{/bookings(view='upcoming')}" th:text="|Upcoming (${upcomingCount})|">Upcoming (3)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${view == 'past'} ? 'active'"
+                   th:attr="aria-current=${view == 'past'} ? 'page'"
+                   th:href="@{/bookings(view='past')}" th:text="|Past (${pastCount})|">Past (1)</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(bookings)}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Lab</th>
+                    <th scope="col">When</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td>
+                        <div th:text="${b.labName}">Physics Lab</div>
+                        <div class="text-muted small" th:text="${b.collegeName}">Example Institute of Technology</div>
+                    </td>
+                    <td>
+                        <div th:text="${#temporals.format(b.date, 'EEE d MMM yyyy')}">Fri 5 Dec 2026</div>
+                        <div class="text-muted small"
+                             th:text="|${#temporals.format(b.startTime, 'HH:mm')} – ${#temporals.format(b.endTime, 'HH:mm')}|">10:00 – 12:00</div>
+                    </td>
+                    <td><span th:replace="~{fragments/status-badge :: badge(${b.status})}"></span></td>
+                    <td class="text-end">
+                        <button th:if="${b.cancellable}" type="button" class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                th:data-action="@{/bookings/{id}/cancel(id=${b.id})}"
+                                th:data-label="|${b.labName}, ${#temporals.format(b.date, 'EEE d MMM')} at ${#temporals.format(b.startTime, 'HH:mm')}|">
+                            Cancel
+                        </button>
+                        <a th:if="${b.rebookable}" class="btn btn-sm btn-outline-primary"
+                           th:href="@{/labs/{id}/slots(id=${b.labId})}">Book again</a>
+                        <span th:if="${!b.cancellable and !b.rebookable}" class="text-muted small">No action</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(bookings)}">
+        <div class="card-body text-muted" th:if="${view == 'upcoming'}">
+            You have no upcoming bookings. <a th:href="@{/colleges}">Find a lab</a> and request a seat. It will show up here.
+        </div>
+        <div class="card-body text-muted" th:if="${view == 'past'}">
+            Bookings move here once their slot has started.
+        </div>
+    </div>
+
+    <!-- One confirm dialog for every row. The Cancel button fills in which booking it is. -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="cancelModalTitle">Cancel this booking?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2"><strong id="cancelModalLabel">This booking</strong></p>
+                    <p class="text-muted mb-0">Your seat will go to someone else. You can request the slot again later if seats are still free.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep booking</button>
+                    <form id="cancelModalForm" method="post" th:action="@{/bookings/0/cancel}" class="m-0">
+                        <button type="submit" class="btn btn-danger">Cancel booking</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('cancelModal').addEventListener('show.bs.modal', function (event) {
+            var trigger = event.relatedTarget;
+            document.getElementById('cancelModalForm').action = trigger.getAttribute('data-action');
+            document.getElementById('cancelModalLabel').textContent = trigger.getAttribute('data-label');
+        });
+    </script>
+</main>
+</body>
+</html>

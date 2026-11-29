@@ -82,6 +82,14 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 **Date:** 2026-11-29 · **Status:** Accepted
 **Why:** The login and register pages needed a frame, and every page from Phase 4 on would otherwise be written twice. `layout.html` takes each page's `<title>` and `<main>` through a fragment, so it needs no extra layout library. Phase 6 still covers error pages and final polish.
 
+### D-21: Services return view records, not entities
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** `open-in-view` is off, so a template that reads a lazy relation such as `booking.slot.lab.name` after the transaction ends would crash. Services build small read-only records in `dto/view/` (`BookingView`, `SlotView` and others) inside the transaction. Templates read only those records. Rule-derived flags like `cancellable` and `rebookable` are worked out once, in Java, so pages never re-implement rules.
+
+### D-22: Lock first, read second
+**Date:** 2026-11-29 · **Status:** Accepted (extends D-08)
+**Why:** MySQL's default isolation (REPEATABLE READ) fixes a transaction's snapshot at its first normal read. If `book()` read the student before locking the slot, a double-click's second request could miss the booking the first one just committed. So every changing method makes a locking read as its first database call: `book()` locks the slot, `cancel()` locks the booking and then its slot. The lock covers only the slot row (no join fetch), so other slots in the same lab aren't blocked. Checked on MySQL: two simultaneous requests produced exactly one booking.
+
 ### D-20: Use a `Clock` bean for "now"
 **Date:** 2026-11-29 · **Status:** Accepted
 **Why:** Rules R2 and D-12 depend on the current time in Asia/Kolkata. Services read `LocalDateTime.now(clock)` instead of the system time, so tests can set a fixed time and the time zone comes from one setting (`labslot.time-zone`).

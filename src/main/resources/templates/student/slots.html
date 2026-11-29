@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Slots · LabSlot</title>
+</head>
+<body>
+<main class="container py-4" th:with="lab=${page.lab}">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/colleges}">Colleges</a></li>
+            <li class="breadcrumb-item">
+                <a th:href="@{/colleges/{id}/labs(id=${lab.collegeId})}" th:text="${lab.collegeName}">Example Institute of Technology</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${lab.name}">Physics Lab</li>
+        </ol>
+    </nav>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <h1 class="h3 fw-semibold mb-1" th:text="${lab.name}">Physics Lab</h1>
+    <p class="text-muted mb-4" th:text="|${lab.collegeName}, ${lab.collegeLocation} · ${lab.capacity} seats|">
+        Example Institute of Technology, Hyderabad · 30 seats
+    </p>
+
+    <div class="card" th:unless="${#lists.isEmpty(page.slots)}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Seats left</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${page.slots}">
+                    <td th:text="${#temporals.format(s.date, 'EEE d MMM yyyy')}">Fri 5 Dec 2026</td>
+                    <td th:text="|${#temporals.format(s.startTime, 'HH:mm')} – ${#temporals.format(s.endTime, 'HH:mm')}|">10:00 – 12:00</td>
+                    <td>
+                        <span th:if="${s.full}" class="badge text-bg-secondary">Full</span>
+                        <div th:unless="${s.full}" class="d-flex align-items-center gap-2">
+                            <div class="progress flex-shrink-0" style="width: 90px; height: 6px" role="progressbar"
+                                 th:aria-valuenow="${s.percentFree}" aria-valuemin="0" aria-valuemax="100"
+                                 th:aria-label="|${s.availableSeats} of ${s.totalSeats} seats free|">
+                                <div class="progress-bar" th:classappend="${s.almostFull} ? 'bg-danger' : 'bg-success'"
+                                     th:style="|width: ${s.percentFree}%|"></div>
+                            </div>
+                            <span class="text-nowrap" th:text="|${s.availableSeats} of ${s.totalSeats}|">18 of 30</span>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <span th:if="${s.requestedByMe}" class="badge text-bg-warning">You requested this</span>
+                        <button th:if="${!s.requestedByMe and s.full}" type="button" class="btn btn-sm btn-secondary" disabled>Full</button>
+                        <form th:if="${!s.requestedByMe and !s.full}" th:action="@{/slots/{id}/book(id=${s.id})}" method="post" class="m-0">
+                            <input type="hidden" name="labId" th:value="${lab.id}">
+                            <button type="submit" class="btn btn-sm btn-primary">Book</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(page.slots)}">
+        <div class="card-body text-muted">
+            No upcoming slots in this lab. An admin adds new slots regularly, so check back later or try another lab.
+        </div>
+    </div>
+</main>
+</body>
+</html>

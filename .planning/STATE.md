@@ -1,7 +1,7 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Current phase:** Phases 0–3 are complete. Phase 4 (Student features) comes next, see [ROADMAP.md](ROADMAP.md)
+**Current phase:** Phases 0–4 are complete. Phase 5 (Admin features) comes next, see [ROADMAP.md](ROADMAP.md)
 **Repository:** private on GitHub, `parvathamsaivishal942-tech/lab-slot-booking-system`, branch `main`
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work.
 
@@ -22,10 +22,13 @@
 
 - Phase 3 is done: Spring Security with email login, BCrypt, CSRF, roles and logout as a POST. Registration works. The dev seeder creates the admin and sample data. There is a shared Bootstrap layout. 45 tests pass.
 
+- Phase 4 is done: students can browse colleges, labs and slots, book (with locking), see My bookings in Upcoming and Past tabs, and cancel with a confirm step. There's a friendly 404 page. 69 tests pass, and the flow, including a double-click, was checked on MySQL.
+
 ## Right now
 
-- Working pages: landing `/`, `/login`, `/register`, plus simple home pages at `/student` and `/admin`.
-- The navbar links (Find a lab, My bookings, Requests and so on) return 404 until Phases 4–5 build them.
+- The whole student side works: `/student`, `/colleges`, `/colleges/{id}/labs`, `/labs/{id}/slots`, `/bookings`.
+- The admin side still has only a simple home page. The navbar links Requests, Labs & slots and Colleges return 404 until Phase 5.
+- Bookings stay PENDING for now, because admin approve and reject arrive in Phase 5.
 - To run: open a **new** terminal so it picks up the environment variables, then run `.\mvnw.cmd spring-boot:run` and open http://localhost:8081.
 - Admin login: `admin@labslot.local`. The password is in the Windows user environment variable `LABSLOT_ADMIN_PASSWORD`. To see it, run `[Environment]::GetEnvironmentVariable('LABSLOT_ADMIN_PASSWORD','User')`.
 - Students: register at `/register`.
@@ -33,7 +36,7 @@
 
 ## Next
 
-1. Phase 4, Student features: `CatalogService` and `BookingService`, plus the colleges, labs, slots and my-bookings pages with a confirm step before cancelling.
+1. Phase 5, Admin features: booking requests with a status filter, approve and reject (locked, like cancel), plus managing colleges, labs and slots with validated forms (`LabForm`, `SlotForm` with `@EndAfterStart`, R7 seats ≤ capacity). Then remove the last old templates (`admin.html`, `admin-bookings.html`) and `static/style.css`.
 
 ## Open questions
 

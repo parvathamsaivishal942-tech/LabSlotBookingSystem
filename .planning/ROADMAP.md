@@ -46,11 +46,15 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `SecurityRulesTest` (13) and `RegistrationControllerTest` (7). 45 tests in total, all passing
 - [x] Checked by hand on MySQL: the admin logs in and lands on `/admin`
 
-## Phase 4: Student features
+## Phase 4: Student features (done)
 
-- [ ] `BookingService` with every rule in [04-domain-model.md](04-domain-model.md)
-- [ ] Controllers for home, colleges, labs, slots and bookings
-- [ ] A confirm step before cancelling
+- [x] `BookingService` with every rule in [04-domain-model.md](04-domain-model.md) (R1–R6, R9), and `CatalogService` for browsing
+- [x] Controllers for home, colleges, labs, slots and bookings
+- [x] A confirm step before cancelling (Bootstrap modal)
+- [x] View records (`dto/view/`) so templates never touch lazy entities (D-21)
+- [x] `GlobalExceptionHandler` and a friendly 404 page, moved up from Phase 6
+- [x] Tests: `BookingServiceTest` (14, with a fixed clock) and `StudentPagesTest` (10). 69 tests in total, all passing
+- [x] Checked by hand on MySQL: register, book, double-click (only one booking went through), cancel. The test data was removed afterwards.
 
 ## Phase 5: Admin features
 
@@ -61,7 +65,7 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 
 - [x] A shared `layout.html` with the navbar and flash messages (done in Phase 3)
 - [ ] Rebuild every page in Bootstrap 5 (see [06-ui-plan.md](06-ui-plan.md))
-- [ ] `GlobalExceptionHandler` and friendly error pages for 403, 404 and 500
+- [ ] `GlobalExceptionHandler` and friendly error pages for 403, 404 and 500 (the 404 page and the handler were done in Phase 4)
 
 ## Phase 7: Tests
 
