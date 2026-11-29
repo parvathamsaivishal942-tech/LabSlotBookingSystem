@@ -75,9 +75,11 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Checked every page in Microsoft Edge at phone width (390px) with Playwright. Fixed one overflow bug: a `visually-hidden` table header escaped `.table-responsive`.
 - [x] Screenshots in `docs/screenshots/` (12 desktop, 4 phone)
 
-## Phase 7: Tests
+## Phase 7: Tests (done)
 
-- [ ] Every test listed in [08-testing.md](08-testing.md)
+- [x] Every test listed in [08-testing.md](08-testing.md): 101 tests, all passing
+- [x] JaCoCo coverage report (`mvnw verify`): 94.4% of lines and 78% of branches
+- [x] `DevDataSeederTest` on its own H2 database, so seed data can't leak into other tests
 
 ## Phase 8: Documentation
 
