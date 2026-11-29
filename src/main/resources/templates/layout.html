@@ -27,15 +27,29 @@
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto" sec:authorize="hasRole('STUDENT')">
-                <li class="nav-item"><a class="nav-link" th:href="@{/student}">Home</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/colleges}">Find a lab</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/bookings}">My bookings</a></li>
+            <!--/* The link for the current section is highlighted. currentPath comes from NavigationAdvice. */-->
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('STUDENT')"
+                th:with="p=${currentPath ?: ''}">
+                <li class="nav-item"><a class="nav-link" th:href="@{/student}"
+                    th:classappend="${p == '/student'} ? 'active'" th:attr="aria-current=${p == '/student'} ? 'page'">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/colleges}"
+                    th:with="on=${#strings.startsWith(p, '/colleges') or #strings.startsWith(p, '/labs')}"
+                    th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">Find a lab</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/bookings}"
+                    th:classappend="${#strings.startsWith(p, '/bookings')} ? 'active'"
+                    th:attr="aria-current=${#strings.startsWith(p, '/bookings')} ? 'page'">My bookings</a></li>
             </ul>
-            <ul class="navbar-nav me-auto" sec:authorize="hasRole('ADMIN')">
-                <li class="nav-item"><a class="nav-link" th:href="@{/admin/bookings}">Requests</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/admin/labs}">Labs &amp; slots</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/admin/colleges}">Colleges</a></li>
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('ADMIN')"
+                th:with="p=${currentPath ?: ''}">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/bookings}"
+                    th:classappend="${#strings.startsWith(p, '/admin/bookings')} ? 'active'"
+                    th:attr="aria-current=${#strings.startsWith(p, '/admin/bookings')} ? 'page'">Requests</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/labs}"
+                    th:with="on=${#strings.startsWith(p, '/admin/labs') or #strings.startsWith(p, '/admin/slots')}"
+                    th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">Labs &amp; slots</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/colleges}"
+                    th:classappend="${#strings.startsWith(p, '/admin/colleges')} ? 'active'"
+                    th:attr="aria-current=${#strings.startsWith(p, '/admin/colleges')} ? 'page'">Colleges</a></li>
             </ul>
             <ul class="navbar-nav me-auto" sec:authorize="!isAuthenticated()"></ul>
 

@@ -21,6 +21,12 @@ main {
   vertical-align: -2px;
 }
 
+/* Keep absolutely positioned children (like .visually-hidden column labels) inside the table's
+   scroll box. Without this they escape it and make the whole page scroll sideways on phones. */
+.table-responsive {
+  position: relative;
+}
+
 .auth-card {
   max-width: 440px;
 }

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Something went wrong · LabSlot</title>
+</head>
+<body>
+<!--/* No error details are shown here on purpose (S10). They are in the server log. */-->
+<main class="container py-5">
+    <div class="text-center mx-auto" style="max-width: 560px">
+        <p class="text-muted fw-semibold mb-1">500</p>
+        <h1 class="h3 fw-semibold mb-3">Something went wrong on our side</h1>
+        <p class="text-muted mb-4">
+            Your last action may not have been saved. Wait a moment, then try again.
+            If it keeps happening, tell the lab admin what you were doing.
+        </p>
+        <a class="btn btn-primary" sec:authorize="hasRole('STUDENT')" th:href="@{/student}">Back to my home page</a>
+        <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Back to the admin area</a>
+        <a class="btn btn-primary" sec:authorize="!isAuthenticated()" th:href="@{/}">Back to the start page</a>
+    </div>
+</main>
+</body>
+</html>

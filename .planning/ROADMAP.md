@@ -66,11 +66,14 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `AdminServiceTest` (13), `AdminPagesTest` (11), `EndAfterStartValidatorTest` (3), plus one more `BookingTest`. 96 tests in total, all passing
 - [x] Checked by hand on MySQL: approve, reject, deciding twice refused, the student sees the results, add a slot, and slot validation. The test data was removed afterwards.
 
-## Phase 6: UI and errors
+## Phase 6: UI and errors (done)
 
 - [x] A shared `layout.html` with the navbar and flash messages (done in Phase 3)
-- [ ] Rebuild every page in Bootstrap 5 (see [06-ui-plan.md](06-ui-plan.md))
-- [ ] `GlobalExceptionHandler` and friendly error pages for 403, 404 and 500 (the 404 page and the handler were done in Phase 4)
+- [x] Rebuild every page in Bootstrap 5 (see [06-ui-plan.md](06-ui-plan.md)). Done across Phases 3–5.
+- [x] `GlobalExceptionHandler` and friendly error pages for 403, 404, 500 and other 4xx, with no exception details (S10)
+- [x] Highlight the current navbar link (`NavigationAdvice` plus `aria-current`)
+- [x] Checked every page in Microsoft Edge at phone width (390px) with Playwright. Fixed one overflow bug: a `visually-hidden` table header escaped `.table-responsive`.
+- [x] Screenshots in `docs/screenshots/` (12 desktop, 4 phone)
 
 ## Phase 7: Tests
 

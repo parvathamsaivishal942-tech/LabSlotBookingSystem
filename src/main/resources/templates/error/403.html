@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>No access · LabSlot</title>
+</head>
+<body>
+<main class="container py-5">
+    <div class="text-center mx-auto" style="max-width: 560px">
+        <p class="text-muted fw-semibold mb-1">403</p>
+        <h1 class="h3 fw-semibold mb-3">You can't open this page</h1>
+        <p class="text-muted mb-2">This page is for a different kind of account.</p>
+        <p class="text-muted mb-4">
+            If you were filling in a form, it may have expired. Go back, reload the page and try again.
+        </p>
+        <a class="btn btn-primary" sec:authorize="hasRole('STUDENT')" th:href="@{/student}">Back to my home page</a>
+        <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Back to the admin area</a>
+        <a class="btn btn-primary" sec:authorize="!isAuthenticated()" th:href="@{/login}">Log in</a>
+    </div>
+</main>
+</body>
+</html>

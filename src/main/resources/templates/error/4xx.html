@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Request problem · LabSlot</title>
+</head>
+<body>
+<!--/* Any 4xx error without its own page (403 and 404 have their own). */-->
+<main class="container py-5">
+    <div class="text-center mx-auto" style="max-width: 560px">
+        <p class="text-muted fw-semibold mb-1" th:text="${status}">400</p>
+        <h1 class="h3 fw-semibold mb-3">That request didn't work</h1>
+        <p class="text-muted mb-4">Go back, reload the page and try again.</p>
+        <a class="btn btn-primary" sec:authorize="hasRole('STUDENT')" th:href="@{/student}">Back to my home page</a>
+        <a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Back to the admin area</a>
+        <a class="btn btn-primary" sec:authorize="!isAuthenticated()" th:href="@{/}">Back to the start page</a>
+    </div>
+</main>
+</body>
+</html>
