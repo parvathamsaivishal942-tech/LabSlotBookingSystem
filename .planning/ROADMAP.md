@@ -34,13 +34,17 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `SlotTest`, `BookingTest`, `RepositoryTest` and a context-load test (25 tests, all passing on H2)
 - [x] Start the app against MySQL and confirm Flyway and Hibernate validation pass there too. Both migrations applied and it started in about 12s. Every page returns 401 until Phase 3.
 
-## Phase 3: Security
+## Phase 3: Security (done)
 
-- [ ] `SecurityConfig`: route rules, form login, logout as a POST, CSRF
-- [ ] `AppUserDetailsService` with BCrypt password checks
-- [ ] Registration with a validated `RegisterForm`
-- [ ] A dev-only seeder that creates the admin account from environment variables
-- [ ] One shared login page for students and admins, which sends each to their own home page
+- [x] `SecurityConfig`: route rules, form login by email, logout as a POST, CSRF
+- [x] `AppUserDetailsService` with BCrypt password checks (delegating encoder, `{bcrypt}` prefix)
+- [x] Registration with a validated `RegisterForm`
+- [x] A dev-only seeder that creates the admin account from environment variables, plus 5 sample labs and 50 slots
+- [x] One shared login page for students and admins, which sends each to their own home page
+- [x] Shared `layout.html` (Bootstrap navbar by role, logout button) and a flash-message fragment, moved up from Phase 6 (D-19)
+- [x] New pages: landing, login, register, plus simple student and admin home pages
+- [x] Tests: `SecurityRulesTest` (13) and `RegistrationControllerTest` (7). 45 tests in total, all passing
+- [x] Checked by hand on MySQL: the admin logs in and lands on `/admin`
 
 ## Phase 4: Student features
 
@@ -55,7 +59,7 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 
 ## Phase 6: UI and errors
 
-- [ ] A shared `layout.html` with the navbar and flash messages
+- [x] A shared `layout.html` with the navbar and flash messages (done in Phase 3)
 - [ ] Rebuild every page in Bootstrap 5 (see [06-ui-plan.md](06-ui-plan.md))
 - [ ] `GlobalExceptionHandler` and friendly error pages for 403, 404 and 500
 

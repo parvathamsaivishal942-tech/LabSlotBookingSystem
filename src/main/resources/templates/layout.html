@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/*
+  Shared page frame. Every page uses it like this:
+    <html th:replace="~{layout :: page(~{::title}, ~{::main})}">
+  and supplies its own <title> and <main>.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="page(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">LabSlot</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="brand-mark"></span>LabSlot</a>
+        <span sec:authorize="hasRole('ADMIN')" class="badge text-bg-warning me-2">ADMIN</span>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Show menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('STUDENT')">
+                <li class="nav-item"><a class="nav-link" th:href="@{/student}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/colleges}">Find a lab</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/bookings}">My bookings</a></li>
+            </ul>
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('ADMIN')">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/bookings}">Requests</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/labs}">Labs &amp; slots</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/colleges}">Colleges</a></li>
+            </ul>
+            <ul class="navbar-nav me-auto" sec:authorize="!isAuthenticated()"></ul>
+
+            <div class="d-flex align-items-center gap-3" sec:authorize="isAuthenticated()">
+                <span class="text-white-50" th:text="${#authentication.principal.displayName}">Name</span>
+                <!-- Logout is a POST with a CSRF token, so another site can't log you out (S7). -->
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+                </form>
+            </div>
+            <div class="d-flex gap-2" sec:authorize="!isAuthenticated()">
+                <a class="btn btn-sm btn-outline-light" th:href="@{/login}">Log in</a>
+                <a class="btn btn-sm btn-primary" th:href="@{/register}">Register</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main th:replace="${content}">
+    Page content goes here.
+</main>
+
+<footer class="py-4 text-center text-muted small">
+    LabSlot · lab slot booking between colleges
+</footer>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

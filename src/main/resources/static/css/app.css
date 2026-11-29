@@ -1,0 +1,30 @@
+/* Small additions on top of Bootstrap 5. Keep this file short: prefer Bootstrap classes in templates. */
+
+body {
+  background-color: #f5f7fa;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.navbar-brand .brand-mark {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background-color: var(--bs-primary);
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+
+.auth-card {
+  max-width: 440px;
+}
+
+.hero {
+  max-width: 640px;
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Create an account · LabSlot</title>
+</head>
+<body>
+<main class="container py-5">
+    <div class="card auth-card mx-auto shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 fw-semibold mb-1">Create a student account</h1>
+            <p class="text-muted mb-4">You'll be able to book labs at colleges other than your own.</p>
+
+            <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="name" class="form-label">Full name</label>
+                    <input type="text" th:field="*{name}" class="form-control"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" autocomplete="name">
+                    <div class="invalid-feedback" th:errors="*{name}">Enter your name.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" autocomplete="email">
+                    <div class="invalid-feedback" th:errors="*{email}">Enter a valid email.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="collegeId" class="form-label">Your college</label>
+                    <select th:field="*{collegeId}" class="form-select"
+                            th:classappend="${#fields.hasErrors('collegeId')} ? 'is-invalid'">
+                        <option value="">Choose your college</option>
+                        <option th:each="c : ${colleges}" th:value="${c.id}" th:text="${c.name}">College</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{collegeId}">Choose your college.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" th:field="*{password}" class="form-control"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                           autocomplete="new-password" aria-describedby="passwordHelp">
+                    <div id="passwordHelp" class="form-text" th:unless="${#fields.hasErrors('password')}">At least 8 characters.</div>
+                    <div class="invalid-feedback" th:errors="*{password}">Choose a password.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="confirmPassword" class="form-label">Type the password again</label>
+                    <input type="password" th:field="*{confirmPassword}" class="form-control"
+                           th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordConfirmed')} ? 'is-invalid'"
+                           autocomplete="new-password">
+                    <div class="invalid-feedback" th:errors="*{confirmPassword}">Type your password again.</div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('passwordConfirmed')}"
+                         th:errors="*{passwordConfirmed}">The passwords don't match.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Create account</button>
+            </form>
+
+            <p class="text-muted text-center mt-4 mb-0">
+                Already have an account? <a th:href="@{/login}">Log in</a>
+            </p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

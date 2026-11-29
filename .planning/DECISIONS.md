@@ -63,7 +63,8 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 
 ### D-15: Don't use Lombok
 **Date:** 2026-11-29 · **Status:** Accepted
-**Why:** Entities are small, and explicit getters make the code easier for reviewers and new contributors to read. There is also no annotation-processor setup to get wrong in VS Code. Form DTOs will be Java `record`s, which need no boilerplate anyway.
+**Why:** Entities are small, and explicit getters make the code easier for reviewers and new contributors to read. There is also no annotation-processor setup to get wrong in VS Code.
+**Update (Phase 3):** Form DTOs are plain classes with getters and setters, not records. Thymeleaf's `th:field` and Spring's form binding work most reliably with JavaBean properties.
 
 ### D-16: Everyone logs in with their email address
 **Date:** 2026-11-29 · **Status:** Accepted (amends D-11)
@@ -76,3 +77,11 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 ### D-18: Remove the old controller and `schema.sql` in Phase 2
 **Date:** 2026-11-29 · **Status:** Accepted
 **Why:** The old `WebController` queries tables (`students`, `admins`) that no longer exist in the new schema. From Phase 2 until Phases 4–5, the app starts and the tests pass, but it has no working pages. The old code stays in the `baseline` commit for reference. The old templates stay until Phases 4–5 replace them.
+
+### D-19: Build the shared layout in Phase 3, not Phase 6
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** The login and register pages needed a frame, and every page from Phase 4 on would otherwise be written twice. `layout.html` takes each page's `<title>` and `<main>` through a fragment, so it needs no extra layout library. Phase 6 still covers error pages and final polish.
+
+### D-20: Use a `Clock` bean for "now"
+**Date:** 2026-11-29 · **Status:** Accepted
+**Why:** Rules R2 and D-12 depend on the current time in Asia/Kolkata. Services read `LocalDateTime.now(clock)` instead of the system time, so tests can set a fixed time and the time zone comes from one setting (`labslot.time-zone`).
