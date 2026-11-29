@@ -1,7 +1,8 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Current phase:** Phase 1 (Design) is complete. Phase 0 (Setup) comes next, see [ROADMAP.md](ROADMAP.md)
+**Current phase:** Phases 0 (Setup) and 1 (Design) are complete. Phase 2 (Foundation) comes next, see [ROADMAP.md](ROADMAP.md)
+**Repository:** private on GitHub, `parvathamsaivishal942-tech/lab-slot-booking-system`, branch `main`
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work.
 
 ## Done
@@ -15,11 +16,11 @@
 
 - The design is reviewed, and all four open questions are settled (2026-11-29). See D-06 and D-12 to D-14 in [DECISIONS.md](DECISIONS.md).
 
+- Phase 0 is done: Git, the GitHub CLI, a baseline commit, the Maven Wrapper and a private GitHub repo. The original app starts with `mvnw spring-boot:run`.
+
 ## Next
 
-1. Install Git, run `git init` and make a first commit of the original code. This is the baseline to roll back to.
-2. Finish Phase 0: add the Maven Wrapper and check that the original app starts.
-3. Start Phase 2, Foundation.
+1. Start Phase 2, Foundation: update `pom.xml`, add profiles and environment variables, create the `labslot` MySQL user, add the Flyway migrations, entities and repositories.
 
 ## Open questions
 
@@ -37,6 +38,8 @@ None right now.
 ## Environment notes
 
 - Java 22 is installed. The project targets Java 21, which Java 22 can build.
-- Maven is not installed. The Maven Wrapper (`mvnw`) will be added so it doesn't need to be.
-- Git and Docker are not installed. Git is needed before Phase 2. Docker is not needed.
+- Maven is not installed. Use `mvnw` / `mvnw.cmd`, which downloads Maven 3.9.9 into `~/.m2/wrapper`.
+- Git 2.56.1 and GitHub CLI 2.106.0 were installed with winget on 2026-11-29. Restart VS Code so they're on PATH.
+- Commits use the GitHub noreply email, set in this repo's config only.
+- Docker is not installed and isn't needed.
 - The MySQL 8.0.41 service `MySQL80` is running on port 3306.

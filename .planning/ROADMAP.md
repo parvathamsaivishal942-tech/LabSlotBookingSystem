@@ -2,12 +2,14 @@
 
 Each phase ends with a working app and a Git commit. Don't start a phase until the one before it is committed.
 
-## Phase 0: Setup
+## Phase 0: Setup (done)
 
-- [ ] Install Git
-- [ ] `git init` and commit the original code as `baseline: original app`
-- [ ] Add the Maven Wrapper (`mvnw`, `mvnw.cmd`, `.mvn/`)
-- [ ] Check that `./mvnw spring-boot:run` starts the original app
+- [x] Install Git and the GitHub CLI, and sign in to GitHub
+- [x] `git init` and commit the original code as `baseline: original Lab Slot Booking System`
+- [x] Add the Maven Wrapper 3.3.4 (`mvnw`, `mvnw.cmd`, `.mvn/`) for Maven 3.9.9. Version 3.3.2 breaks on paths with spaces.
+- [x] Add `.gitattributes` so `mvnw` keeps LF line endings
+- [x] Check that `mvnw spring-boot:run` starts the original app (HTTP 200 on `/` and `/login`)
+- [x] Push to a private GitHub repository
 
 ## Phase 1: Design (done)
 
