@@ -21,6 +21,14 @@ public class GlobalExceptionHandler {
         return "error/404";
     }
 
+    /** A college suspended while its account was logged in (R12). */
+    @ExceptionHandler(CollegeInactiveException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String collegeInactive(CollegeInactiveException e, Model model) {
+        model.addAttribute("reason", e.getMessage());
+        return "college/inactive";
+    }
+
     /** For example /labs/abc/slots, where "abc" isn't a number. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)

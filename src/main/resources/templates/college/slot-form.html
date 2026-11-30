@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Add a slot · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/college/labs}">My labs</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Add a slot</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 fw-semibold mb-4">Add a slot</h1>
+
+    <div class="card" style="max-width: 640px">
+        <div class="card-body">
+            <!-- Every rule is checked again on the server. Errors appear under the field they're about. -->
+            <form th:action="@{/college/slots}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="labId" class="form-label">Lab</label>
+                    <select th:field="*{labId}" class="form-select"
+                            th:classappend="${#fields.hasErrors('labId')} ? 'is-invalid'">
+                        <option value="">Choose a lab</option>
+                        <option th:each="lab : ${labs}" th:value="${lab.id}"
+                                th:text="|${lab.name} (${lab.capacity} seats)|">Physics Lab (30 seats)</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{labId}">Choose a lab.</div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="date" class="form-label">Date</label>
+                        <input type="date" th:field="*{date}" class="form-control"
+                               th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{date}">Choose a date.</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="seats" class="form-label">Seats</label>
+                        <input type="number" th:field="*{seats}" class="form-control" min="1" max="1000"
+                               th:classappend="${#fields.hasErrors('seats')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{seats}">Enter how many seats.</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="startTime" class="form-label">Start time</label>
+                        <input type="time" th:field="*{startTime}" class="form-control"
+                               th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{startTime}">Choose a start time.</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="endTime" class="form-label">End time</label>
+                        <input type="time" th:field="*{endTime}" class="form-control"
+                               th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{endTime}">Choose an end time.</div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Add slot</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/college/labs}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

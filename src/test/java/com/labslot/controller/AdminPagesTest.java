@@ -73,48 +73,28 @@ class AdminPagesTest {
         booking = bookingService.book(priya.getId(), slot.getId());
     }
 
+    /** D-24: the main admin sees every booking but no longer approves or rejects. */
     @Test
-    void pendingRequestsShowTheStudentAndTheirCollege() throws Exception {
+    void allBookingsPageIsReadOnly() throws Exception {
         mvc.perform(get("/admin/bookings").with(user(admin)))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("All bookings")))
                 .andExpect(content().string(containsString("Priya Sharma")))
                 .andExpect(content().string(containsString("CMR Engineering College")))
                 .andExpect(content().string(containsString("Pending (1)")))
                 .andExpect(content().string(containsString("29 of 30")))
-                .andExpect(content().string(containsString(">Approve</button>")));
-    }
-
-    @Test
-    void approveChangesTheStatusAndReturnsToTheSameFilter() throws Exception {
-        mvc.perform(post("/admin/bookings/{id}/approve", booking.getId()).param("status", "PENDING")
-                        .with(user(admin)).with(csrf()))
-                .andExpect(redirectedUrl("/admin/bookings?status=PENDING"))
-                .andExpect(flash().attribute("message", containsString("approved")));
-
-        assertThat(bookings.findById(booking.getId()).orElseThrow().getStatus()).isEqualTo(BookingStatus.APPROVED);
-
-        mvc.perform(get("/admin/bookings").param("status", "APPROVED").with(user(admin)))
-                .andExpect(content().string(containsString("Priya Sharma")))
                 .andExpect(content().string(not(containsString(">Approve</button>"))));
     }
 
     @Test
-    void rejectFreesTheSeat() throws Exception {
-        mvc.perform(post("/admin/bookings/{id}/reject", booking.getId()).with(user(admin)).with(csrf()))
-                .andExpect(redirectedUrl("/admin/bookings?status=PENDING"))
-                .andExpect(flash().attribute("message", containsString("rejected")));
-
-        assertThat(bookings.findById(booking.getId()).orElseThrow().getStatus()).isEqualTo(BookingStatus.REJECTED);
-        assertThat(slots.findById(slot.getId()).orElseThrow().getAvailableSeats()).isEqualTo(30);
-    }
-
-    @Test
-    void decidingTwiceShowsAMessageInsteadOfAnError() throws Exception {
-        mvc.perform(post("/admin/bookings/{id}/reject", booking.getId()).with(user(admin)).with(csrf()));
-
+    void theMainAdminCanNoLongerApproveOrReject() throws Exception {
         mvc.perform(post("/admin/bookings/{id}/approve", booking.getId()).with(user(admin)).with(csrf()))
-                .andExpect(redirectedUrl("/admin/bookings?status=PENDING"))
-                .andExpect(flash().attribute("error", containsString("Only pending")));
+                .andExpect(status().is4xxClientError());
+        mvc.perform(post("/college/bookings/{id}/approve", booking.getId()).with(user(admin)).with(csrf()))
+                .andExpect(status().isForbidden());
+
+        assertThat(bookings.findById(booking.getId()).orElseThrow().getStatus()).isEqualTo(BookingStatus.PENDING);
+        assertThat(slots.findById(slot.getId()).orElseThrow().getAvailableSeats()).isEqualTo(29);
     }
 
     @Test

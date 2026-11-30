@@ -3,6 +3,7 @@ package com.labslot.domain;
 import static com.labslot.domain.TestData.SLOT_DATE;
 import static com.labslot.domain.TestData.START;
 import static com.labslot.domain.TestData.admin;
+import static com.labslot.domain.TestData.collegeAccount;
 import static com.labslot.domain.TestData.slot;
 import static com.labslot.domain.TestData.student;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,6 +22,7 @@ class BookingTest {
 
     private final AppUser priya = student("Priya");
     private final AppUser admin = admin();
+    private final AppUser college = collegeAccount();
 
     @Test
     void bookingTakesOneSeatAndStartsPending() {
@@ -53,10 +55,10 @@ class BookingTest {
         Slot slot = slot(30);
         Booking booking = Booking.pending(priya, slot, BEFORE_SLOT);
 
-        booking.approve(admin, BEFORE_SLOT);
+        booking.approve(college, BEFORE_SLOT);
 
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.APPROVED);
-        assertThat(booking.getDecidedBy()).isSameAs(admin);
+        assertThat(booking.getDecidedBy()).isSameAs(college);
         assertThat(slot.getAvailableSeats()).isEqualTo(29);
     }
 
@@ -65,26 +67,46 @@ class BookingTest {
         Slot slot = slot(30);
         Booking booking = Booking.pending(priya, slot, BEFORE_SLOT);
 
-        booking.reject(admin, BEFORE_SLOT);
+        booking.reject(college, BEFORE_SLOT);
 
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.REJECTED);
         assertThat(slot.getAvailableSeats()).isEqualTo(30);
     }
 
+    /** D-24: the lab's college decides. Students and the main admin can't. */
     @Test
-    void onlyAdminsCanDecide() {
+    void onlyCollegeAccountsCanDecide() {
         Booking booking = Booking.pending(priya, slot(5), BEFORE_SLOT);
 
         assertThatThrownBy(() -> booking.approve(student("Ravi"), BEFORE_SLOT))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> booking.reject(admin, BEFORE_SLOT))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);
+    }
+
+    /** The system cancels with a reason the student can see, and the seat goes back (R15, R19). */
+    @Test
+    void cancellingWithAReasonFreesTheSeatOnce() {
+        Slot slot = slot(30);
+        Booking booking = Booking.pending(priya, slot, BEFORE_SLOT);
+        booking.approve(college, BEFORE_SLOT);
+
+        booking.cancelWithReason("This lab was removed by the admin.");
+
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(booking.getCancelReason()).isEqualTo("This lab was removed by the admin.");
+        assertThat(slot.getAvailableSeats()).isEqualTo(30);
+        assertThatThrownBy(() -> booking.cancelWithReason("again")).isInstanceOf(BookingRuleException.class);
+        assertThat(slot.getAvailableSeats()).isEqualTo(30);
     }
 
     @Test
     void onlyPendingBookingsCanBeDecided() {
         Booking booking = Booking.pending(priya, slot(5), BEFORE_SLOT);
-        booking.approve(admin, BEFORE_SLOT);
+        booking.approve(college, BEFORE_SLOT);
 
-        assertThatThrownBy(() -> booking.reject(admin, BEFORE_SLOT))
+        assertThatThrownBy(() -> booking.reject(college, BEFORE_SLOT))
                 .isInstanceOf(BookingRuleException.class);
     }
 
@@ -93,7 +115,7 @@ class BookingTest {
         Slot slot = slot(30);
         Booking pending = Booking.pending(priya, slot, BEFORE_SLOT);
         Booking approved = Booking.pending(student("Ravi"), slot, BEFORE_SLOT);
-        approved.approve(admin, BEFORE_SLOT);
+        approved.approve(college, BEFORE_SLOT);
 
         pending.cancelByStudent(BEFORE_SLOT);
         approved.cancelByStudent(BEFORE_SLOT);
@@ -113,7 +135,7 @@ class BookingTest {
         Booking ravi = Booking.pending(student("Ravi"), slot, BEFORE_SLOT);
         assertThat(slot.getAvailableSeats()).isEqualTo(20);
 
-        ravi.reject(admin, BEFORE_SLOT);
+        ravi.reject(college, BEFORE_SLOT);
         assertThat(slot.getAvailableSeats()).isEqualTo(21);
 
         assertThatThrownBy(() -> ravi.cancelByStudent(BEFORE_SLOT))
@@ -140,12 +162,12 @@ class BookingTest {
         Slot slot = slot(30);
         Booking booking = Booking.pending(priya, slot, BEFORE_SLOT);
 
-        assertThatThrownBy(() -> booking.approve(admin, AFTER_START))
+        assertThatThrownBy(() -> booking.approve(college, AFTER_START))
                 .isInstanceOf(BookingRuleException.class)
                 .hasMessageContaining("already started");
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);
 
-        booking.reject(admin, AFTER_START);
+        booking.reject(college, AFTER_START);
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.REJECTED);
         assertThat(slot.getAvailableSeats()).isEqualTo(30);
     }
@@ -155,7 +177,7 @@ class BookingTest {
     void cannotCancelAfterTheSlotStarts() {
         Slot slot = slot(30);
         Booking booking = Booking.pending(priya, slot, BEFORE_SLOT);
-        booking.approve(admin, BEFORE_SLOT);
+        booking.approve(college, BEFORE_SLOT);
 
         assertThatThrownBy(() -> booking.cancelByStudent(AFTER_START))
                 .isInstanceOf(BookingRuleException.class)

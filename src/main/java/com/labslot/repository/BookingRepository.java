@@ -45,6 +45,25 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     Set<Long> findSlotIdsWithStatus(@Param("studentId") Long studentId, @Param("labId") Long labId,
             @Param("statuses") Collection<BookingStatus> statuses);
 
+    /**
+     * The booking's slot id, read without locking, so callers can lock the slot before the booking
+     * (lock order D-32: student → slots → bookings).
+     */
+    @Query("select b.slot.id from Booking b where b.id = :id")
+    Optional<Long> findSlotIdById(@Param("id") Long id);
+
+    /** Same, but only if the booking is this student's (R6). */
+    @Query("select b.slot.id from Booking b where b.id = :id and b.student.id = :studentId")
+    Optional<Long> findSlotIdByIdAndStudentId(@Param("id") Long id, @Param("studentId") Long studentId);
+
+    /** A college's requests list (R14), filtered by status, oldest first. */
+    @EntityGraph(attributePaths = {"student", "student.homeCollege", "slot", "slot.lab", "slot.lab.college"})
+    List<Booking> findBySlotLabCollegeIdAndStatusOrderByCreatedAtAsc(Long collegeId, BookingStatus status);
+
+    /** A college's requests list, every status, newest first. */
+    @EntityGraph(attributePaths = {"student", "student.homeCollege", "slot", "slot.lab", "slot.lab.college"})
+    List<Booking> findBySlotLabCollegeIdOrderByCreatedAtDesc(Long collegeId);
+
     /** Admin requests list, filtered by status, oldest first so nothing waits forever. */
     @EntityGraph(attributePaths = {"student", "student.homeCollege", "slot", "slot.lab", "slot.lab.college"})
     List<Booking> findByStatusOrderByCreatedAtAsc(BookingStatus status);

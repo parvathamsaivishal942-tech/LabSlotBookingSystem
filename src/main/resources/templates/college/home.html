@@ -37,9 +37,10 @@
         </div>
     </div>
 
-    <div class="alert alert-info mb-0">
-        Managing your labs and slots, and approving students' requests, arrive in the next update.
-        Until then, the main admin handles them.
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" th:href="@{/college/bookings}">Review requests</a>
+        <a class="btn btn-outline-primary" th:href="@{/college/labs}">Manage my labs</a>
+        <a class="btn btn-outline-secondary" th:href="@{/college/slots/new}">Add a slot</a>
     </div>
 </main>
 </body>

@@ -93,12 +93,15 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `CollegeTest` (4), `CollegeAccountsTest` (12), plus updated `DevDataSeederTest`. 117 tests in total, all passing
 - [x] Checked on MySQL: V3 migration, seeded college login, register, pending login (right and wrong password), admin approval, then login. The test college was removed afterwards.
 
-## Phase 10: Colleges manage their labs and approve bookings (planned, D-24, D-26)
+## Phase 10: Colleges manage their labs and approve bookings (done, D-24, D-26)
 
-- [ ] College pages: My labs, Add lab, Add slot (only for their own college, R13)
-- [ ] College booking requests: filter, approve and reject for their own labs only (R14)
-- [ ] Main admin: booking requests become read-only, with an "All bookings" overview
-- [ ] Tests, a MySQL check, then commit and push
+- [x] College pages: My labs, Add lab, Add slot (only for their own college, R13). New labs go live immediately.
+- [x] College booking requests at `/college/bookings`: filter, approve and reject for their own labs only (R14). Another college's request returns 404. The navbar badge shows waiting requests.
+- [x] Main admin: booking requests become a read-only "All bookings" overview. The admin approve and reject endpoints are removed.
+- [x] `CollegeInactiveException`: any college page shows "not active" (403) if the college is suspended mid-session
+- [x] One lock order everywhere (D-32): cancel, approve and reject now lock the slot, then the booking
+- [x] Tests: `CollegePagesTest` (11), plus updated domain, service and admin tests. 129 tests in total, all passing
+- [x] MySQL check done together with Phases 11–12 (see Phase 12)
 
 ## Phase 11: Main admin lab oversight and archiving (planned, D-27)
 

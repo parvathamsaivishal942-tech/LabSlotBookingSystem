@@ -44,7 +44,7 @@
                 th:with="p=${currentPath ?: ''}">
                 <li class="nav-item"><a class="nav-link" th:href="@{/admin/bookings}"
                     th:classappend="${#strings.startsWith(p, '/admin/bookings')} ? 'active'"
-                    th:attr="aria-current=${#strings.startsWith(p, '/admin/bookings')} ? 'page'">Requests</a></li>
+                    th:attr="aria-current=${#strings.startsWith(p, '/admin/bookings')} ? 'page'">Bookings</a></li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/admin/labs}"
                     th:with="on=${#strings.startsWith(p, '/admin/labs') or #strings.startsWith(p, '/admin/slots')}"
                     th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">Labs &amp; slots</a></li>
@@ -59,6 +59,15 @@
                 th:with="p=${currentPath ?: ''}">
                 <li class="nav-item"><a class="nav-link" th:href="@{/college}"
                     th:classappend="${p == '/college'} ? 'active'" th:attr="aria-current=${p == '/college'} ? 'page'">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/college/bookings}"
+                    th:classappend="${#strings.startsWith(p, '/college/bookings')} ? 'active'"
+                    th:attr="aria-current=${#strings.startsWith(p, '/college/bookings')} ? 'page'">Requests<span
+                    th:if="${pendingRequestCount != null and pendingRequestCount > 0}"
+                    class="badge rounded-pill text-bg-warning ms-1" th:text="${pendingRequestCount}"
+                    th:title="|${pendingRequestCount} waiting for your decision|">3</span></a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/college/labs}"
+                    th:with="on=${#strings.startsWith(p, '/college/labs') or #strings.startsWith(p, '/college/slots')}"
+                    th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">My labs</a></li>
             </ul>
             <ul class="navbar-nav me-auto" sec:authorize="!isAuthenticated()"></ul>
 

@@ -65,6 +65,10 @@ public class Booking extends BaseEntity {
     @JoinColumn(name = "decided_by")
     private AppUser decidedBy;
 
+    /** Set when the system cancels the booking (lab removed, student blocked). Null when the student cancels. */
+    @Column(name = "cancel_reason", length = 255)
+    private String cancelReason;
+
     protected Booking() {
         // for JPA
     }
@@ -88,21 +92,38 @@ public class Booking extends BaseEntity {
         return booking;
     }
 
-    /** PENDING → APPROVED, only before the slot starts (R10). The seat was already taken when the booking was made. */
-    public void approve(AppUser admin, LocalDateTime now) {
-        requirePendingForAdmin(admin);
+    /**
+     * PENDING → APPROVED by the lab's college (D-24, R14), only before the slot starts (R10).
+     * The seat was already taken when the booking was made. BookingService checks the college owns the lab.
+     */
+    public void approve(AppUser collegeAccount, LocalDateTime now) {
+        requirePendingForCollege(collegeAccount);
         if (slot.hasStartedAt(now)) {
             throw new BookingRuleException("This slot has already started, so the request can't be approved. Reject it instead.");
         }
         status = BookingStatus.APPROVED;
-        recordDecision(admin, now);
+        recordDecision(collegeAccount, now);
     }
 
-    /** PENDING → REJECTED, and the seat goes back. */
-    public void reject(AppUser admin, LocalDateTime now) {
-        requirePendingForAdmin(admin);
+    /** PENDING → REJECTED by the lab's college (R14), and the seat goes back. */
+    public void reject(AppUser collegeAccount, LocalDateTime now) {
+        requirePendingForCollege(collegeAccount);
         status = BookingStatus.REJECTED;
-        recordDecision(admin, now);
+        recordDecision(collegeAccount, now);
+        slot.returnSeat();
+    }
+
+    /**
+     * PENDING or APPROVED → CANCELLED by the system, not the student: the lab was removed (R15)
+     * or the student was blocked (R19). The student sees the reason. The seat goes back.
+     * Callers only pass bookings whose slot hasn't started.
+     */
+    public void cancelWithReason(String reason) {
+        if (status.isFinal()) {
+            throw new BookingRuleException("This booking is already " + status.name().toLowerCase() + ".");
+        }
+        status = BookingStatus.CANCELLED;
+        cancelReason = Objects.requireNonNull(reason, "reason");
         slot.returnSeat();
     }
 
@@ -122,9 +143,9 @@ public class Booking extends BaseEntity {
         return student.getId() != null && student.getId().equals(userId);
     }
 
-    private void requirePendingForAdmin(AppUser admin) {
-        if (admin == null || !admin.isAdmin()) {
-            throw new IllegalArgumentException("Only admins can approve or reject bookings");
+    private void requirePendingForCollege(AppUser collegeAccount) {
+        if (collegeAccount == null || !collegeAccount.isCollege()) {
+            throw new IllegalArgumentException("Only the lab's college can approve or reject bookings");
         }
         if (status != BookingStatus.PENDING) {
             throw new BookingRuleException("Only pending bookings can be approved or rejected. This one is "
@@ -164,5 +185,9 @@ public class Booking extends BaseEntity {
 
     public AppUser getDecidedBy() {
         return decidedBy;
+    }
+
+    public String getCancelReason() {
+        return cancelReason;
     }
 }

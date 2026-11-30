@@ -126,6 +126,10 @@ Add new entries at the bottom. Never delete an entry. If a decision changes, add
 **Date:** 2026-11-29 · **Status:** Accepted (user's choice)
 **Why:** The student sees the reason the admin wrote and the end date, if any. They never see the college's report text or which college reported them. This protects colleges from retaliation and keeps the admin's wording as the official decision.
 
+### D-32: One lock order everywhere: student → slots (lowest id first) → bookings
+**Date:** 2026-11-30 · **Status:** Accepted (refines D-22)
+**Why:** From Phase 10 on, several actions change seats on many rows at once: cancel, approve and reject, archiving a lab (all its slots and bookings), and blocking a student (all their upcoming bookings). If two actions locked the same rows in different orders, each could wait for the other forever, which MySQL would end by failing one request. Using one order everywhere prevents that. Cancel, approve and reject now read the booking's slot id first (that read finds an id and decides nothing), then lock the slot, then the booking. Every rule is checked only after the locks are held, so D-22's guarantee still applies.
+
 ### D-20: Use a `Clock` bean for "now"
 **Date:** 2026-11-29 · **Status:** Accepted
 **Why:** Rules R2 and D-12 depend on the current time in Asia/Kolkata. Services read `LocalDateTime.now(clock)` instead of the system time, so tests can set a fixed time and the time zone comes from one setting (`labslot.time-zone`).

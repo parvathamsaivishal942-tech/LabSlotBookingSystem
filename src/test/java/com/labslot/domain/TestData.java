@@ -29,6 +29,10 @@ final class TestData {
         return AppUser.student(name, name.toLowerCase() + "@cmr.edu", "{bcrypt}hash", college("CMR Engineering College"));
     }
 
+    static AppUser collegeAccount() {
+        return AppUser.collegeAccount("Lab Coordinator", "labs@eit.local", "{bcrypt}hash", college("Example Institute of Technology"));
+    }
+
     static AppUser admin() {
         return AppUser.admin("Admin", "admin@labslot.local", "{bcrypt}hash");
     }

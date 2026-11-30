@@ -86,7 +86,7 @@ class SecurityRulesTest {
                 .andExpect(redirectedUrl("/admin/bookings?status=PENDING"));
         mvc.perform(get("/admin/bookings").with(user(admin)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Booking requests")));
+                .andExpect(content().string(Matchers.containsString("All bookings")));
     }
 
     @Test

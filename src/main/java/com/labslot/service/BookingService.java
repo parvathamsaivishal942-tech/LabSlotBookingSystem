@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.labslot.domain.AppUser;
 import com.labslot.domain.Booking;
 import com.labslot.domain.BookingStatus;
+import com.labslot.domain.College;
 import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Slot;
 import com.labslot.dto.view.AdminBookingView;
@@ -30,9 +31,11 @@ import com.labslot.repository.SlotRepository;
  * The chef: every booking rule lives here or in the entities it calls.
  * Rules are numbered as in .planning/04-domain-model.md.
  *
- * <p><b>Locking order.</b> Each method that changes seats locks a row as its very first database read.
- * MySQL takes its "snapshot" for normal reads at the first normal read in a transaction, so reading
- * anything before the lock could hide a booking that another request committed while we waited.
+ * <p><b>Locking.</b> Every change to seats locks rows in one fixed order (D-32):
+ * the student's user row, then slot rows (lowest id first), then booking rows. Using one order everywhere
+ * means two actions can never wait on each other forever. Data is checked only after the locks are taken,
+ * so a request that waited sees what the request before it committed (D-22). Ids needed to find the right
+ * rows may be read first: those reads only find ids and decide nothing.
  */
 @Service
 public class BookingService {
@@ -82,41 +85,71 @@ public class BookingService {
     /** A student cancels their own PENDING or APPROVED booking before the slot starts (D-12). */
     @Transactional
     public void cancel(Long studentId, Long bookingId) {
-        // Lock the booking first, so a second click waits and then sees it's already cancelled.
-        Booking booking = bookings.findByIdForUpdate(bookingId)
-                .filter(b -> b.isOwnedBy(studentId))                                          // R6
+        Long slotId = bookings.findSlotIdByIdAndStudentId(bookingId, studentId)              // R6
                 .orElseThrow(() -> new NotFoundException("We couldn't find that booking."));
-        // Then lock its slot, because its seat count changes.
-        slots.findByIdForUpdate(booking.getSlot().getId());
+        // Lock order D-32: slot, then booking. A second click waits here, then sees it's already cancelled.
+        slots.findByIdForUpdate(slotId);
+        Booking booking = bookings.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new NotFoundException("We couldn't find that booking."));
 
         booking.cancelByStudent(LocalDateTime.now(clock));                                    // R5
     }
 
-    /** An admin approves a PENDING request before its slot starts (R10). The seat was taken at booking time. */
+    /** The lab's college approves a PENDING request before its slot starts (R10, R14). */
     @Transactional
-    public void approve(Long adminId, Long bookingId) {
+    public void approve(Long collegeAccountId, Long bookingId) {
         Booking booking = lockForDecision(bookingId);
-        booking.approve(loadAdmin(adminId), LocalDateTime.now(clock));
+        booking.approve(collegeThatOwns(booking, collegeAccountId), LocalDateTime.now(clock));
     }
 
-    /** An admin rejects a PENDING request. The seat goes back exactly once (R5). */
+    /** The lab's college rejects a PENDING request. The seat goes back exactly once (R5, R14). */
     @Transactional
-    public void reject(Long adminId, Long bookingId) {
+    public void reject(Long collegeAccountId, Long bookingId) {
         Booking booking = lockForDecision(bookingId);
-        booking.reject(loadAdmin(adminId), LocalDateTime.now(clock));
+        booking.reject(collegeThatOwns(booking, collegeAccountId), LocalDateTime.now(clock));
     }
 
-    /** Same lock order as cancel (D-22): booking row first, then its slot. */
+    /** Lock order D-32: the slot first, then the booking. */
     private Booking lockForDecision(Long bookingId) {
-        Booking booking = bookings.findByIdForUpdate(bookingId)
+        Long slotId = bookings.findSlotIdById(bookingId)
                 .orElseThrow(() -> new NotFoundException("We couldn't find that booking request."));
-        slots.findByIdForUpdate(booking.getSlot().getId());
-        return booking;
+        slots.findByIdForUpdate(slotId);
+        return bookings.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new NotFoundException("We couldn't find that booking request."));
     }
 
-    private AppUser loadAdmin(Long adminId) {
-        return users.findById(adminId)
-                .orElseThrow(() -> new NotFoundException("We couldn't find your account."));
+    /**
+     * R13, R14: only an active college account whose college owns the booking's lab may decide.
+     * Another college's request looks as if it doesn't exist, so nothing leaks.
+     */
+    private AppUser collegeThatOwns(Booking booking, Long collegeAccountId) {
+        AppUser account = users.findById(collegeAccountId)
+                .filter(AppUser::isCollege)
+                .orElseThrow(() -> new NotFoundException("We couldn't find that booking request."));
+        College college = CollegeService.activeCollegeOf(account);
+        if (!booking.getSlot().getLab().getCollege().getId().equals(college.getId())) {
+            throw new NotFoundException("We couldn't find that booking request.");
+        }
+        return account;
+    }
+
+    /** A college's requests list: only bookings for its own labs (R13). A null status means every status. */
+    @Transactional(readOnly = true)
+    public List<AdminBookingView> requestsForCollege(Long collegeId, BookingStatus status) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> rows = status == null
+                ? bookings.findBySlotLabCollegeIdOrderByCreatedAtDesc(collegeId)
+                : bookings.findBySlotLabCollegeIdAndStatusOrderByCreatedAtAsc(collegeId, status);
+        return rows.stream().map(b -> AdminBookingView.of(b, now)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<BookingStatus, Long> requestCountsForCollege(Long collegeId) {
+        Map<BookingStatus, Long> counts = new EnumMap<>(BookingStatus.class);
+        for (BookingStatus s : BookingStatus.values()) {
+            counts.put(s, bookings.countBySlotLabCollegeIdAndStatus(collegeId, s));
+        }
+        return counts;
     }
 
     /** The admin's requests list. A null status means every status, newest first. */

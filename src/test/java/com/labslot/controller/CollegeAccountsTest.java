@@ -175,7 +175,7 @@ class CollegeAccountsTest {
         vardhaman.suspend();
 
         mvc.perform(get("/college").with(user(account)))
-                .andExpect(status().isOk())
+                .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("t active right now")));
     }
 

@@ -198,10 +198,10 @@ class BookingServiceTest {
 
     @Test
     void homeCountsApprovedAndPendingAndShowsNextSession() {
-        AppUser admin = users.save(AppUser.admin("Admin", "admin@labslot.local", "{bcrypt}x"));
+        AppUser eitAccount = users.save(AppUser.collegeAccount("Lab Coordinator", "labs@eit.local", "{bcrypt}x", eit));
         Slot sooner = slots.save(new Slot(eitPhysics, LocalDate.of(2030, 1, 5), LocalTime.of(10, 0), LocalTime.of(12, 0), 5));
         Booking approved = bookingService.book(priya.getId(), sooner.getId());
-        approved.approve(admin, FixedClockConfig.NOW);
+        approved.approve(eitAccount, FixedClockConfig.NOW);
         bookingService.book(priya.getId(), futureSlot.getId());
 
         StudentHomeView home = bookingService.homeFor(priya.getId());
