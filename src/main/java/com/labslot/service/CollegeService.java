@@ -11,6 +11,7 @@ import com.labslot.domain.AppUser;
 import com.labslot.domain.BookingStatus;
 import com.labslot.domain.College;
 import com.labslot.domain.Lab;
+import com.labslot.domain.LabStatus;
 import com.labslot.domain.Slot;
 import com.labslot.dto.CollegeLabForm;
 import com.labslot.dto.LabForm;
@@ -65,7 +66,7 @@ public class CollegeService {
                 .orElseThrow(() -> new NotFoundException("We couldn't find your college account."));
         College college = activeCollegeOf(account);
         return new CollegeDashboardView(college.getName(), college.getLocation(), account.getName(),
-                labs.countByCollegeId(college.getId()),
+                labs.countByCollegeIdAndStatus(college.getId(), LabStatus.ACTIVE),
                 slots.countByLabCollegeIdAndDateGreaterThanEqual(college.getId(), LocalDate.now(clock)),
                 bookings.countBySlotLabCollegeIdAndStatus(college.getId(), BookingStatus.PENDING));
     }
@@ -78,17 +79,15 @@ public class CollegeService {
     /** The college's own labs, A–Z, with their upcoming slots. */
     public List<AdminLabView.LabRow> myLabs(Long accountId) {
         College college = collegeOf(accountId);
-        LocalDate today = LocalDate.now(clock);
-        return labs.findByCollegeIdOrderByNameAsc(college.getId()).stream()
-                .map(lab -> new AdminLabView.LabRow(lab.getId(), lab.getName(), lab.getCapacity(),
-                        slots.countByLabIdAndDateGreaterThanEqual(lab.getId(), today)))
+        return labs.findByCollegeIdAndStatusOrderByNameAsc(college.getId(), LabStatus.ACTIVE).stream()
+                .map(catalog::labRow)
                 .toList();
     }
 
     /** The college's own labs for the "Add a slot" dropdown. */
     public List<LabView> myLabsForSlotForm(Long accountId) {
         College college = collegeOf(accountId);
-        return labs.findByCollegeIdOrderByNameAsc(college.getId()).stream()
+        return labs.findByCollegeIdAndStatusOrderByNameAsc(college.getId(), LabStatus.ACTIVE).stream()
                 .map(lab -> new LabView(lab.getId(), lab.getName(), lab.getCapacity(),
                         college.getId(), college.getName(), college.getLocation()))
                 .toList();
@@ -110,7 +109,7 @@ public class CollegeService {
     public Slot createSlot(Long accountId, SlotForm form) {
         College college = collegeOf(accountId);
         boolean ownLab = labs.findWithCollegeById(form.getLabId())
-                .map(lab -> lab.getCollege().getId().equals(college.getId()))
+                .map(lab -> lab.isActive() && lab.getCollege().getId().equals(college.getId()))
                 .orElse(false);
         if (!ownLab) {
             throw new FieldRuleException("labId", "Choose one of your college's labs.");

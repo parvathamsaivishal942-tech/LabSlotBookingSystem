@@ -14,6 +14,7 @@ import com.labslot.domain.BookingStatus;
 import com.labslot.domain.College;
 import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Lab;
+import com.labslot.domain.LabStatus;
 import com.labslot.dto.view.CollegeLabsView;
 import com.labslot.dto.view.CollegeView;
 import com.labslot.dto.view.LabSlotsView;
@@ -58,7 +59,7 @@ public class CatalogService {
     public List<CollegeView> collegesFor(Long studentId) {
         Long homeCollegeId = homeCollegeId(studentId);
         return colleges.findByStatusAndIdNotOrderByNameAsc(CollegeStatus.ACTIVE, homeCollegeId).stream()
-                .map(c -> CollegeView.of(c, labs.countByCollegeId(c.getId())))
+                .map(c -> CollegeView.of(c, labs.countByCollegeIdAndStatus(c.getId(), LabStatus.ACTIVE)))
                 .toList();
     }
 
@@ -69,7 +70,7 @@ public class CatalogService {
                 .orElseThrow(() -> new NotFoundException("We couldn't find that college."));
         refuseOwnCollege(college.getId(), studentId);
 
-        List<Lab> collegeLabs = labs.findByCollegeIdOrderByNameAsc(collegeId);
+        List<Lab> collegeLabs = labs.findByCollegeIdAndStatusOrderByNameAsc(collegeId, LabStatus.ACTIVE);
         List<LabView> labViews = collegeLabs.stream()
                 .map(lab -> new LabView(lab.getId(), lab.getName(), lab.getCapacity(),
                         college.getId(), college.getName(), college.getLocation()))
@@ -80,7 +81,7 @@ public class CatalogService {
     /** Slots that haven't started yet, earliest first, marking the ones this student already requested. */
     public LabSlotsView slotsFor(Long labId, Long studentId) {
         Lab lab = labs.findWithCollegeById(labId)
-                .filter(l -> l.getCollege().isActive())
+                .filter(l -> l.isActive() && l.getCollege().isActive())
                 .orElseThrow(() -> new NotFoundException("We couldn't find that lab."));
         refuseOwnCollege(lab.getCollege().getId(), studentId);
 

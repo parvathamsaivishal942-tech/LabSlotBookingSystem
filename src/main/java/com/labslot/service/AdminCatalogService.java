@@ -14,9 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.labslot.domain.AppUser;
+import com.labslot.domain.BookingStatus;
 import com.labslot.domain.College;
 import com.labslot.domain.CollegeStatus;
 import com.labslot.domain.Lab;
+import com.labslot.domain.LabStatus;
 import com.labslot.domain.Role;
 import com.labslot.domain.Slot;
 import com.labslot.dto.CollegeForm;
@@ -29,6 +31,7 @@ import com.labslot.dto.view.LabView;
 import com.labslot.exception.FieldRuleException;
 import com.labslot.exception.NotFoundException;
 import com.labslot.repository.AppUserRepository;
+import com.labslot.repository.BookingRepository;
 import com.labslot.repository.CollegeRepository;
 import com.labslot.repository.LabRepository;
 import com.labslot.repository.SlotRepository;
@@ -44,43 +47,55 @@ public class AdminCatalogService {
     private final LabRepository labs;
     private final SlotRepository slots;
     private final AppUserRepository users;
+    private final BookingRepository bookings;
     private final Clock clock;
 
     public AdminCatalogService(CollegeRepository colleges, LabRepository labs, SlotRepository slots,
-            AppUserRepository users, Clock clock) {
+            AppUserRepository users, BookingRepository bookings, Clock clock) {
         this.colleges = colleges;
         this.labs = labs;
         this.slots = slots;
         this.users = users;
+        this.bookings = bookings;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public List<CollegeView> colleges() {
         return colleges.findAllByOrderByNameAsc().stream()
-                .map(c -> CollegeView.of(c, labs.countByCollegeId(c.getId())))
+                .map(c -> CollegeView.of(c, labs.countByCollegeIdAndStatus(c.getId(), LabStatus.ACTIVE)))
                 .toList();
     }
 
-    /** Every lab, grouped by college (colleges A–Z, labs A–Z), with its number of upcoming slots. */
+    /**
+     * Every lab across all colleges, grouped by college (A–Z), with upcoming slots and active bookings.
+     * Archived labs are included and marked, so the main admin keeps the full picture.
+     */
     @Transactional(readOnly = true)
     public List<AdminLabView> labsByCollege() {
-        LocalDate today = LocalDate.now(clock);
         Map<Long, AdminLabView> groups = new LinkedHashMap<>();
         for (College college : colleges.findAllByOrderByNameAsc()) {
             groups.put(college.getId(), new AdminLabView(college.getId(), college.getName(), new ArrayList<>()));
         }
         for (Lab lab : labs.findAllByOrderByCollegeNameAscNameAsc()) {
-            groups.get(lab.getCollege().getId()).labs().add(new AdminLabView.LabRow(lab.getId(), lab.getName(),
-                    lab.getCapacity(), slots.countByLabIdAndDateGreaterThanEqual(lab.getId(), today)));
+            groups.get(lab.getCollege().getId()).labs().add(labRow(lab));
         }
         return List.copyOf(groups.values());
+    }
+
+    /** One row for a lab list. Used for the main admin's list and a college's own list. */
+    @Transactional(readOnly = true)
+    public AdminLabView.LabRow labRow(Lab lab) {
+        return new AdminLabView.LabRow(lab.getId(), lab.getName(), lab.getCapacity(),
+                slots.countByLabIdAndDateGreaterThanEqual(lab.getId(), LocalDate.now(clock)),
+                bookings.countBySlotLabIdAndStatusIn(lab.getId(), BookingStatus.ACTIVE),
+                !lab.isActive(), lab.getArchivedAt());
     }
 
     /** Every lab with its college, for the "Add a slot" dropdown. */
     @Transactional(readOnly = true)
     public List<LabView> allLabs() {
-        return labs.findAllByOrderByCollegeNameAscNameAsc().stream().map(LabView::of).toList();
+        return labs.findByStatusOrderByCollegeNameAscNameAsc(LabStatus.ACTIVE).stream().map(LabView::of).toList();
     }
 
     /** The admin's college list, with each college's account. A null status means every status. */
@@ -94,7 +109,7 @@ public class AdminCatalogService {
                 ? colleges.findAllByOrderByNameAsc()
                 : colleges.findByStatusOrderByNameAsc(status);
         return rows.stream()
-                .map(c -> AdminCollegeView.of(c, labs.countByCollegeId(c.getId()), accounts.get(c.getId())))
+                .map(c -> AdminCollegeView.of(c, labs.countByCollegeIdAndStatus(c.getId(), LabStatus.ACTIVE), accounts.get(c.getId())))
                 .toList();
     }
 
@@ -164,7 +179,8 @@ public class AdminCatalogService {
         College college = colleges.findById(form.getCollegeId())
                 .orElseThrow(() -> new FieldRuleException("collegeId", "That college doesn't exist. Choose one from the list."));
         if (labs.existsByCollegeIdAndNameIgnoreCase(college.getId(), form.getName().trim())) {
-            throw new FieldRuleException("name", college.getName() + " already has a lab with this name.");
+            throw new FieldRuleException("name", college.getName()
+                    + " already has a lab with this name (removed labs keep their names). Choose another name.");
         }
         return labs.save(new Lab(college, form.getName(), form.getCapacity()));
     }
@@ -173,7 +189,8 @@ public class AdminCatalogService {
     @Transactional
     public Slot createSlot(SlotForm form) {
         Lab lab = labs.findWithCollegeById(form.getLabId())
-                .orElseThrow(() -> new FieldRuleException("labId", "That lab doesn't exist. Choose one from the list."));
+                .filter(Lab::isActive)
+                .orElseThrow(() -> new FieldRuleException("labId", "That lab doesn't exist or was removed. Choose one from the list."));
 
         if (!LocalDateTime.of(form.getDate(), form.getStartTime()).isAfter(LocalDateTime.now(clock))) {
             throw new FieldRuleException("date", "This date and start time are already in the past.");

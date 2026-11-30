@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  One confirm dialog for removing a lab (D-27), used on the admin's and a college's lab lists.
+  Each "Remove" button sets data-action (the POST url), data-label (lab name) and data-bookings
+  (active bookings). The dialog explains what will happen before anything changes.
+*/-->
+<div th:fragment="modal">
+    <div class="modal fade" id="removeLabModal" tabindex="-1" aria-labelledby="removeLabTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="removeLabTitle">Remove <span id="removeLabName">this lab</span>?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Students won't see it any more, and nobody can book it.</p>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li>If it never had a booking, it's deleted completely.</li>
+                        <li>Otherwise it's archived: past bookings are kept, and
+                            <strong id="removeLabBookings">its upcoming bookings</strong> are cancelled.
+                            Those students see why in My bookings.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep the lab</button>
+                    <form id="removeLabForm" method="post" th:action="@{/}" class="m-0">
+                        <button type="submit" class="btn btn-danger">Remove lab</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('removeLabModal').addEventListener('show.bs.modal', function (event) {
+            var trigger = event.relatedTarget;
+            var count = parseInt(trigger.getAttribute('data-bookings'), 10) || 0;
+            document.getElementById('removeLabForm').action = trigger.getAttribute('data-action');
+            document.getElementById('removeLabName').textContent = trigger.getAttribute('data-label');
+            document.getElementById('removeLabBookings').textContent = count === 0
+                ? 'no upcoming bookings need'
+                : (count === 1 ? '1 pending or approved booking' : count + ' pending or approved bookings');
+        });
+    </script>
+</div>
+</body>
+</html>

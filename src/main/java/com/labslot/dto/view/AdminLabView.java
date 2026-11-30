@@ -1,10 +1,16 @@
 package com.labslot.dto.view;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
-/** The admin's lab list: each college with its labs and how many upcoming slots each lab has. */
+/** A lab list: each college with its labs, for the main admin (all labs) and for a college (its own). */
 public record AdminLabView(Long collegeId, String collegeName, List<LabRow> labs) {
 
-    public record LabRow(Long id, String name, int capacity, long upcomingSlots) {
+    /**
+     * @param activeBookings PENDING or APPROVED bookings, which removing the lab would cancel if not yet started
+     * @param archivedAt     null while the lab is active
+     */
+    public record LabRow(Long id, String name, int capacity, long upcomingSlots, long activeBookings,
+            boolean archived, LocalDateTime archivedAt) {
     }
 }

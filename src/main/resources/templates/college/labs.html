@@ -27,6 +27,7 @@
                     <th scope="col">Lab</th>
                     <th scope="col">Seats</th>
                     <th scope="col">Upcoming slots</th>
+                    <th scope="col">Active bookings</th>
                     <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                 </tr>
                 </thead>
@@ -38,8 +39,15 @@
                         <span th:text="${lab.upcomingSlots}">10</span>
                         <span th:if="${lab.upcomingSlots == 0}" class="badge text-bg-warning ms-1">none</span>
                     </td>
+                    <td th:text="${lab.activeBookings}">3</td>
                     <td class="text-end">
-                        <a class="btn btn-sm btn-outline-primary" th:href="@{/college/slots/new(labId=${lab.id})}">Add slot</a>
+                        <div class="d-inline-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/college/slots/new(labId=${lab.id})}">Add slot</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#removeLabModal"
+                                    th:data-action="@{/college/labs/{id}/remove(id=${lab.id})}"
+                                    th:data-label="${lab.name}" th:data-bookings="${lab.activeBookings}">Remove</button>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
@@ -53,6 +61,8 @@
             so students from other colleges can book it.
         </div>
     </div>
+
+    <div th:replace="~{fragments/remove-lab :: modal}"></div>
 </main>
 </body>
 </html>

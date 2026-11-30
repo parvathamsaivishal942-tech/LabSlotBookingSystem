@@ -28,19 +28,32 @@
                     <th scope="col">Lab</th>
                     <th scope="col">Seats</th>
                     <th scope="col">Upcoming slots</th>
-                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                    <th scope="col">Active bookings</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="lab : ${g.labs}">
-                    <td th:text="${lab.name}">Physics Lab</td>
+                <tr th:each="lab : ${g.labs}" th:classappend="${lab.archived} ? 'text-muted'">
+                    <td>
+                        <span th:text="${lab.name}">Physics Lab</span>
+                        <span th:if="${lab.archived}" class="badge rounded-pill text-bg-secondary ms-1">Removed</span>
+                        <div th:if="${lab.archived}" class="small"
+                             th:text="|on ${#temporals.format(lab.archivedAt, 'd MMM yyyy')}|">on 30 Nov 2026</div>
+                    </td>
                     <td th:text="${lab.capacity}">30</td>
                     <td>
                         <span th:text="${lab.upcomingSlots}">10</span>
-                        <span th:if="${lab.upcomingSlots == 0}" class="badge text-bg-warning ms-1">none</span>
+                        <span th:if="${!lab.archived and lab.upcomingSlots == 0}" class="badge text-bg-warning ms-1">none</span>
                     </td>
+                    <td th:text="${lab.activeBookings}">3</td>
                     <td class="text-end">
-                        <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/slots/new(labId=${lab.id})}">Add slot</a>
+                        <div class="d-inline-flex gap-2" th:unless="${lab.archived}">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/slots/new(labId=${lab.id})}">Add slot</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#removeLabModal"
+                                    th:data-action="@{/admin/labs/{id}/remove(id=${lab.id})}"
+                                    th:data-label="${lab.name}" th:data-bookings="${lab.activeBookings}">Remove</button>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
@@ -50,6 +63,8 @@
             No labs yet. Add one so students can find this college.
         </div>
     </div>
+
+    <div th:replace="~{fragments/remove-lab :: modal}"></div>
 </main>
 </body>
 </html>

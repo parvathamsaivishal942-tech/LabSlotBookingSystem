@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,9 +19,12 @@ import com.labslot.domain.Lab;
 import com.labslot.domain.Slot;
 import com.labslot.dto.CollegeLabForm;
 import com.labslot.dto.SlotForm;
+import com.labslot.exception.CollegeInactiveException;
 import com.labslot.exception.FieldRuleException;
+import com.labslot.exception.RuleException;
 import com.labslot.security.AppUserDetails;
 import com.labslot.service.CollegeService;
+import com.labslot.service.LabRemovalService;
 
 import jakarta.validation.Valid;
 
@@ -32,9 +36,24 @@ public class CollegeLabController {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 
     private final CollegeService collegeService;
+    private final LabRemovalService labRemoval;
 
-    public CollegeLabController(CollegeService collegeService) {
+    public CollegeLabController(CollegeService collegeService, LabRemovalService labRemoval) {
         this.collegeService = collegeService;
+        this.labRemoval = labRemoval;
+    }
+
+    /** Remove one of the college's own labs (D-27, R13). */
+    @PostMapping("/labs/{labId}/remove")
+    public String remove(@PathVariable Long labId, @AuthenticationPrincipal AppUserDetails me, RedirectAttributes flash) {
+        try {
+            flash.addFlashAttribute("message", labRemoval.removeByCollege(me.getId(), labId).message());
+        } catch (CollegeInactiveException e) {
+            throw e;
+        } catch (RuleException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/college/labs";
     }
 
     @GetMapping("/labs")

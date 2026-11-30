@@ -46,7 +46,8 @@
                         <div class="text-muted small"
                              th:text="|${#temporals.format(b.startTime, 'HH:mm')} – ${#temporals.format(b.endTime, 'HH:mm')}|">10:00 – 12:00</div>
                     </td>
-                    <td><span th:replace="~{fragments/status-badge :: badge(${b.status})}"></span></td>
+                    <td><span th:replace="~{fragments/status-badge :: badge(${b.status})}"></span>
+                        <div th:if="${b.cancelReason != null}" class="text-muted small mt-1" th:text="${b.cancelReason}">This lab was removed by the main admin.</div></td>
                     <td class="text-end">
                         <button th:if="${b.cancellable}" type="button" class="btn btn-sm btn-outline-danger"
                                 data-bs-toggle="modal" data-bs-target="#cancelModal"

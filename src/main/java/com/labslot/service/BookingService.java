@@ -10,6 +10,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.labslot.domain.LabStatus;
 import com.labslot.domain.AppUser;
 import com.labslot.domain.Booking;
 import com.labslot.domain.BookingStatus;
@@ -72,6 +73,9 @@ public class BookingService {
         }
         if (!slot.getLab().getCollege().isActive()) {                                          // R12
             throw new BookingRuleException("This college isn't taking bookings right now.");
+        }
+        if (!slot.getLab().isActive()) {                                                       // R15
+            throw new BookingRuleException("This lab was removed, so it can't be booked.");
         }
         if (slot.hasStartedAt(now)) {                                                          // R2
             throw new BookingRuleException("This slot has already started. Choose a later one.");
@@ -197,7 +201,7 @@ public class BookingService {
 
         Long homeId = student.getHomeCollege().getId();
         var otherColleges = colleges.findByStatusAndIdNotOrderByNameAsc(CollegeStatus.ACTIVE, homeId);
-        long labsAvailable = otherColleges.stream().mapToLong(c -> labs.countByCollegeId(c.getId())).sum();
+        long labsAvailable = otherColleges.stream().mapToLong(c -> labs.countByCollegeIdAndStatus(c.getId(), LabStatus.ACTIVE)).sum();
 
         return new StudentHomeView(student.getName(), student.getHomeCollege().getName(),
                 approved, pending, labsAvailable, otherColleges.size(), next);

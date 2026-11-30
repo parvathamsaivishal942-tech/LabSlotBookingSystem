@@ -103,13 +103,15 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `CollegePagesTest` (11), plus updated domain, service and admin tests. 129 tests in total, all passing
 - [x] MySQL check done together with Phases 11–12 (see Phase 12)
 
-## Phase 11: Main admin lab oversight and archiving (planned, D-27)
+## Phase 11: Main admin lab oversight and archiving (done, D-27)
 
-- [ ] Main admin: all labs across colleges, with slot and booking counts
-- [ ] Archive a lab: hide it, cancel upcoming bookings with a reason, return seats (R15). Delete it fully only if it never had a booking (R16).
-- [ ] The lab's college can archive its own labs too
-- [ ] Students see the cancel reason in My bookings
-- [ ] Tests, browser and phone check, new screenshots, README update, then commit and push
+- [x] Main admin: all labs across colleges, with upcoming slots and active bookings. Removed labs stay listed with a "Removed" badge and date.
+- [x] `LabRemovalService`: locks the lab's slots, then bookings (D-32). Deleted if it never had a booking (R16), otherwise archived with upcoming bookings cancelled with a reason and seats returned. Past bookings are kept (R15).
+- [x] The lab's college can remove its own labs. Another college gets a 404 (R13).
+- [x] A shared confirm dialog explains delete versus archive and how many bookings will be cancelled
+- [x] Archived labs: hidden from students and from college lists, can't be booked, and can't get new slots. Students see the cancel reason, with no "Book again" link.
+- [x] Tests: `LabRemovalTest` (7), plus a domain test for `cancelWithReason`. 136 tests in total, all passing
+- [x] Browser, phone and MySQL checks, plus screenshots and README, done together with Phase 12
 
 ## Phase 12: Student reports and blocking (planned, D-28 to D-31)
 

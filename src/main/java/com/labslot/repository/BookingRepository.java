@@ -56,6 +56,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("select b.slot.id from Booking b where b.id = :id and b.student.id = :studentId")
     Optional<Long> findSlotIdByIdAndStudentId(@Param("id") Long id, @Param("studentId") Long studentId);
 
+    /** A lab's bookings with these statuses, locked, lowest id first (lock order D-32). Used when removing a lab. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from Booking b where b.slot.lab.id = :labId and b.status in :statuses order by b.id")
+    List<Booking> findByLabIdAndStatusInForUpdate(@Param("labId") Long labId,
+            @Param("statuses") Collection<BookingStatus> statuses);
+
+    /** R16: has this lab ever had a booking, in any status? */
+    long countBySlotLabId(Long labId);
+
+    /** Bookings for a lab's slots with these statuses, for the admin's lab list. */
+    long countBySlotLabIdAndStatusIn(Long labId, Collection<BookingStatus> statuses);
+
     /** A college's requests list (R14), filtered by status, oldest first. */
     @EntityGraph(attributePaths = {"student", "student.homeCollege", "slot", "slot.lab", "slot.lab.college"})
     List<Booking> findBySlotLabCollegeIdAndStatusOrderByCreatedAtAsc(Long collegeId, BookingStatus status);

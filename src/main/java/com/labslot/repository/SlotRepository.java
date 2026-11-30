@@ -27,6 +27,16 @@ public interface SlotRepository extends JpaRepository<Slot, Long> {
     @Query("select s from Slot s where s.id = :id")
     Optional<Slot> findByIdForUpdate(@Param("id") Long id);
 
+    /** Every slot of a lab, locked, lowest id first (lock order D-32). Used when removing a lab. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Slot s where s.lab.id = :labId order by s.id")
+    List<Slot> findAllByLabIdForUpdate(@Param("labId") Long labId);
+
+    /** These slots, locked, lowest id first (lock order D-32). Used when blocking a student. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Slot s where s.id in :ids order by s.id")
+    List<Slot> findAllByIdForUpdate(@Param("ids") java.util.Collection<Long> ids);
+
     /** Rule R11: would a new slot overlap an existing one in the same lab on the same day? */
     @Query("""
             select count(s) > 0 from Slot s
