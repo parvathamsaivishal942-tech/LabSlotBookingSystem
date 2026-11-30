@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import com.labslot.security.AppUserDetails;
 import com.labslot.service.AdminCatalogService;
 import com.labslot.service.CollegeService;
+import com.labslot.service.ReportService;
+import com.labslot.service.StudentBlockService;
+import com.labslot.dto.view.BlockView;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -16,10 +19,15 @@ public class NavigationAdvice {
 
     private final AdminCatalogService adminCatalog;
     private final CollegeService collegeService;
+    private final ReportService reportService;
+    private final StudentBlockService blockService;
 
-    public NavigationAdvice(AdminCatalogService adminCatalog, CollegeService collegeService) {
+    public NavigationAdvice(AdminCatalogService adminCatalog, CollegeService collegeService,
+            ReportService reportService, StudentBlockService blockService) {
         this.adminCatalog = adminCatalog;
         this.collegeService = collegeService;
+        this.reportService = reportService;
+        this.blockService = blockService;
     }
 
     @ModelAttribute("currentPath")
@@ -38,6 +46,24 @@ public class NavigationAdvice {
     public Long pendingRequestCount(Authentication authentication) {
         if (hasRole(authentication, "ROLE_COLLEGE") && authentication.getPrincipal() instanceof AppUserDetails me) {
             return collegeService.pendingRequestCount(me.getCollegeId());
+        }
+        return null;
+    }
+
+    /** For the main admin: reports waiting for review. Null for everyone else. */
+    @ModelAttribute("openReportCount")
+    public Long openReportCount(Authentication authentication) {
+        return hasRole(authentication, "ROLE_ADMIN") ? reportService.openReportCount() : null;
+    }
+
+    /**
+     * For a blocked student: their active block, shown as a notice on every page (R19).
+     * The view carries only the admin's reason and the end date (R21).
+     */
+    @ModelAttribute("studentBlock")
+    public BlockView studentBlock(Authentication authentication) {
+        if (hasRole(authentication, "ROLE_STUDENT") && authentication.getPrincipal() instanceof AppUserDetails me) {
+            return blockService.activeBlockFor(me.getId()).orElse(null);
         }
         return null;
     }

@@ -54,6 +54,12 @@
                     th:if="${pendingCollegeCount != null and pendingCollegeCount > 0}"
                     class="badge rounded-pill text-bg-warning ms-1" th:text="${pendingCollegeCount}"
                     th:title="|${pendingCollegeCount} waiting for approval|">2</span></a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/reports}"
+                    th:with="on=${#strings.startsWith(p, '/admin/reports') or #strings.startsWith(p, '/admin/students')}"
+                    th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">Reports<span
+                    th:if="${openReportCount != null and openReportCount > 0}"
+                    class="badge rounded-pill text-bg-danger ms-1" th:text="${openReportCount}"
+                    th:title="|${openReportCount} reports to review|">1</span></a></li>
             </ul>
             <ul class="navbar-nav me-auto" sec:authorize="hasRole('COLLEGE')"
                 th:with="p=${currentPath ?: ''}">
@@ -68,6 +74,9 @@
                 <li class="nav-item"><a class="nav-link" th:href="@{/college/labs}"
                     th:with="on=${#strings.startsWith(p, '/college/labs') or #strings.startsWith(p, '/college/slots')}"
                     th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">My labs</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/college/reports}"
+                    th:classappend="${#strings.startsWith(p, '/college/reports')} ? 'active'"
+                    th:attr="aria-current=${#strings.startsWith(p, '/college/reports')} ? 'page'">Reports</a></li>
             </ul>
             <ul class="navbar-nav me-auto" sec:authorize="!isAuthenticated()"></ul>
 
@@ -85,6 +94,17 @@
         </div>
     </div>
 </nav>
+
+<!--/* A blocked student sees this on every page (R19). Only the admin's reason and the end date (R21). */-->
+<div class="container pt-3" th:if="${studentBlock != null}">
+    <div class="alert alert-danger mb-0" role="alert">
+        <strong>You can't book labs right now.</strong>
+        <span th:if="${studentBlock.lastDay != null}"
+              th:text="|Your account is blocked until the end of ${#temporals.format(studentBlock.lastDay, 'd MMM yyyy')}.|">Your account is blocked until the end of 20 Dec 2026.</span>
+        <span th:if="${studentBlock.lastDay == null}">Your account is blocked until the main admin lifts it.</span>
+        <div class="mt-1">Reason: <span th:text="${studentBlock.reason}">Repeated no-shows.</span></div>
+    </div>
+</div>
 
 <main th:replace="${content}">
     Page content goes here.

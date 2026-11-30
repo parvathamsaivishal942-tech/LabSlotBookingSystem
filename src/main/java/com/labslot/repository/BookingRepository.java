@@ -62,6 +62,17 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByLabIdAndStatusInForUpdate(@Param("labId") Long labId,
             @Param("statuses") Collection<BookingStatus> statuses);
 
+    /** The slots of a student's bookings with these statuses, to lock them before the bookings (D-32). */
+    @Query("select distinct b.slot.id from Booking b where b.student.id = :studentId and b.status in :statuses")
+    List<Long> findSlotIdsByStudentIdAndStatusIn(@Param("studentId") Long studentId,
+            @Param("statuses") Collection<BookingStatus> statuses);
+
+    /** A student's bookings with these statuses, locked, lowest id first (D-32). Used when blocking. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from Booking b where b.student.id = :studentId and b.status in :statuses order by b.id")
+    List<Booking> findByStudentIdAndStatusInForUpdate(@Param("studentId") Long studentId,
+            @Param("statuses") Collection<BookingStatus> statuses);
+
     /** R16: has this lab ever had a booking, in any status? */
     long countBySlotLabId(Long labId);
 

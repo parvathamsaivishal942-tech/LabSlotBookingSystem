@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Student record · LabSlot</title>
+</head>
+<body>
+<!--/*
+  The main admin's view of one student (D-28): optionally the report being reviewed, then the whole record
+  across every college, and the block / unblock controls (R18).
+*/-->
+<main class="container py-4" th:with="s=${record}">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/reports}">Reports</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${s.name}">Priya Sharma</li>
+        </ol>
+    </nav>
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-semibold mb-1" th:text="${s.name}">Priya Sharma</h1>
+            <p class="text-muted mb-0"><span th:text="${s.email}">priya@cmr.edu</span> · <span th:text="${s.homeCollege}">CMR Engineering College</span></p>
+        </div>
+        <span th:if="${s.blocked}" class="badge text-bg-danger fs-6">Blocked</span>
+        <span th:unless="${s.blocked}" class="badge text-bg-success fs-6">Can book</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8 d-flex flex-column gap-4">
+
+            <!-- The report being reviewed -->
+            <div class="card border-warning" th:if="${report != null}" th:with="r=${report}">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-semibold mb-0">Report from <span th:text="${r.reportingCollege}">EIT</span></h2>
+                    <span th:replace="~{fragments/report-status :: badge(${r.status})}"></span>
+                </div>
+                <div class="card-body">
+                    <div class="fw-semibold" th:text="${r.category.label}">Misbehaviour</div>
+                    <div class="text-muted small mb-2"
+                         th:text="|${r.labName}, ${#temporals.format(r.slotDate, 'EEE d MMM yyyy')}, ${#temporals.format(r.startTime, 'HH:mm')} – ${#temporals.format(r.endTime, 'HH:mm')} · sent ${#temporals.format(r.createdAt, 'd MMM yyyy')}|">Physics Lab</div>
+                    <p class="mb-0 text-break" style="white-space: pre-line" th:text="${r.description}">Details</p>
+                    <p class="text-muted small mt-2 mb-0" th:if="${r.adminNote != null}" th:text="|Admin note: ${r.adminNote}|">Admin note</p>
+                    <form th:if="${r.open}" th:action="@{/admin/reports/{id}/dismiss(id=${r.id})}" method="post"
+                          class="d-flex flex-wrap gap-2 mt-3">
+                        <input type="text" name="note" class="form-control form-control-sm" style="max-width: 320px"
+                               placeholder="Note (optional, only you see it)" maxlength="500" aria-label="Note">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Dismiss, no action</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Reports from every college -->
+            <div class="card">
+                <div class="card-header bg-white"><h2 class="h6 fw-semibold mb-0" th:text="|Reports (${#lists.size(s.reports)})|">Reports (1)</h2></div>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(s.reports)}">
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-2" th:each="x : ${s.reports}">
+                        <div>
+                            <div><span class="fw-semibold" th:text="${x.category.label}">No-show</span>
+                                · <span th:text="${x.reportingCollege}">EIT</span></div>
+                            <div class="text-muted small" th:text="|${x.labName}, ${#temporals.format(x.slotDate, 'd MMM yyyy')}|">Physics Lab</div>
+                        </div>
+                        <span th:replace="~{fragments/report-status :: badge(${x.status})}"></span>
+                    </li>
+                </ul>
+                <div class="card-body text-muted" th:if="${#lists.isEmpty(s.reports)}">No reports.</div>
+            </div>
+
+            <!-- Bookings -->
+            <div class="card">
+                <div class="card-header bg-white"><h2 class="h6 fw-semibold mb-0" th:text="|Bookings (${#lists.size(s.bookings)})|">Bookings (3)</h2></div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(s.bookings)}">
+                    <table class="table align-middle mb-0">
+                        <tbody>
+                        <tr th:each="b : ${s.bookings}">
+                            <td>
+                                <div th:text="${b.labName}">Physics Lab</div>
+                                <div class="text-muted small" th:text="${b.collegeName}">EIT</div>
+                            </td>
+                            <td class="text-nowrap" th:text="|${#temporals.format(b.date, 'd MMM yyyy')}, ${#temporals.format(b.startTime, 'HH:mm')}|">5 Dec 2026, 10:00</td>
+                            <td>
+                                <span th:replace="~{fragments/status-badge :: badge(${b.status})}"></span>
+                                <div th:if="${b.cancelReason != null}" class="text-muted small" th:text="${b.cancelReason}">reason</div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-body text-muted" th:if="${#lists.isEmpty(s.bookings)}">No bookings yet.</div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column gap-4">
+            <!-- Block or unblock -->
+            <div class="card border-danger" th:if="${s.blocked}" th:with="a=${s.activeBlock}">
+                <div class="card-body">
+                    <h2 class="h6 fw-semibold">Blocked</h2>
+                    <p class="mb-1" th:text="${a.reason}">Reason</p>
+                    <p class="text-muted small" th:text="${a.lastDay != null} ? |Until the end of ${#temporals.format(a.lastDay, 'd MMM yyyy')}| : 'Until you unblock them'">Until</p>
+                    <form th:action="@{/admin/students/{id}/unblock(id=${s.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-success w-100">Unblock</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" th:unless="${s.blocked}">
+                <div class="card-body">
+                    <h2 class="h6 fw-semibold mb-1">Block this student</h2>
+                    <p class="text-muted small">They can still log in, but can't book. Their upcoming bookings are cancelled
+                        and the seats freed. They see only your reason and the end date.</p>
+                    <form th:action="@{/admin/students/{id}/block(id=${s.id})}" th:object="${form}" method="post" novalidate>
+                        <input type="hidden" th:field="*{reportId}">
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">Reason the student will see</label>
+                            <textarea th:field="*{reason}" class="form-control" rows="3" maxlength="500"
+                                      th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{reason}">Write the reason.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="lastDay" class="form-label">Blocked until the end of (optional)</label>
+                            <input type="date" th:field="*{lastDay}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('lastDay')} ? 'is-invalid'" aria-describedby="lastDayHelp">
+                            <div id="lastDayHelp" class="form-text" th:unless="${#fields.hasErrors('lastDay')}">Leave empty to block until you unblock them.</div>
+                            <div class="invalid-feedback" th:errors="*{lastDay}">Choose a later date.</div>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Block student</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Block history -->
+            <div class="card">
+                <div class="card-header bg-white"><h2 class="h6 fw-semibold mb-0">Block history</h2></div>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(s.blocks)}">
+                    <li class="list-group-item small" th:each="x : ${s.blocks}">
+                        <div th:text="${x.reason}">Reason</div>
+                        <div class="text-muted"
+                             th:text="|${#temporals.format(x.startsAt, 'd MMM yyyy')} · ${x.active ? 'active' : (x.liftedAt != null ? 'lifted ' + #temporals.format(x.liftedAt, 'd MMM yyyy') : 'ended')}|">date</div>
+                    </li>
+                </ul>
+                <div class="card-body text-muted small" th:if="${#lists.isEmpty(s.blocks)}">Never blocked.</div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

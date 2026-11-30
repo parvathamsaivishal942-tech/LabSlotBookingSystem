@@ -1,7 +1,7 @@
 # Current state
 
 **Last updated:** 2026-11-29
-**Status:** Phases 0–9 are complete. **Phase 9 (college accounts) is done.** Phases 10–12 are approved and next: colleges managing labs and approving bookings, lab archiving, and student reports with blocking. See [ROADMAP.md](ROADMAP.md) and decisions D-23 to D-31.
+**Status:** **All phases (0–12) are complete** (2026-11-30). The app has three roles (student, college and main admin), college approvals, college-managed labs and requests, lab archiving, and student reports with blocking. There are 149 tests at 93.2% line coverage. See [ROADMAP.md](ROADMAP.md) and decisions D-01 to D-32.
 **Repository:** public on GitHub, `parvathamsaivishal942-tech/LabSlotBookingSystem`, branch `main` (remote `origin`). This is the only repo; the old private copy was deleted on 2026-11-29.
 **Project goal:** a college or portfolio project, so clean architecture, readable code, tests and docs come before hosting or operations work (D-02).
 

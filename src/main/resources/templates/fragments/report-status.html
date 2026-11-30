@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* One badge style per report status. */-->
+<span th:fragment="badge(status)" th:switch="${status.name()}">
+    <span th:case="'OPEN'" class="badge rounded-pill text-bg-warning">Open</span>
+    <span th:case="'ACTION_TAKEN'" class="badge rounded-pill text-bg-danger">Student blocked</span>
+    <span th:case="'DISMISSED'" class="badge rounded-pill text-bg-secondary">Dismissed</span>
+</span>
+</body>
+</html>

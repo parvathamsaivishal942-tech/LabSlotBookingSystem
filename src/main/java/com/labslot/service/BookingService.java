@@ -27,6 +27,7 @@ import com.labslot.repository.BookingRepository;
 import com.labslot.repository.CollegeRepository;
 import com.labslot.repository.LabRepository;
 import com.labslot.repository.SlotRepository;
+import com.labslot.repository.StudentBlockRepository;
 
 /**
  * The chef: every booking rule lives here or in the entities it calls.
@@ -46,10 +47,12 @@ public class BookingService {
     private final AppUserRepository users;
     private final CollegeRepository colleges;
     private final LabRepository labs;
+    private final StudentBlockRepository blocks;
     private final Clock clock;
 
     public BookingService(BookingRepository bookings, SlotRepository slots, AppUserRepository users,
-            CollegeRepository colleges, LabRepository labs, Clock clock) {
+            CollegeRepository colleges, LabRepository labs, StudentBlockRepository blocks, Clock clock) {
+        this.blocks = blocks;
         this.bookings = bookings;
         this.slots = slots;
         this.users = users;
@@ -61,13 +64,17 @@ public class BookingService {
     /** A student requests a seat. Either the seat is taken and the booking saved, or nothing changes. */
     @Transactional
     public Booking book(Long studentId, Long slotId) {
-        // Lock first (D-08). Two people can't take the last seat, and a double click waits here.
+        // Lock order D-32: the student, then the slot. A double click waits here; so does a booking made
+        // while the admin is blocking this student. Two people can't take the last seat (D-08).
+        AppUser student = users.findByIdForUpdate(studentId)
+                .orElseThrow(() -> new NotFoundException("We couldn't find your account."));
         Slot slot = slots.findByIdForUpdate(slotId)
                 .orElseThrow(() -> new NotFoundException("We couldn't find that slot."));
-        AppUser student = users.findById(studentId)
-                .orElseThrow(() -> new NotFoundException("We couldn't find your account."));
         LocalDateTime now = LocalDateTime.now(clock);
 
+        blocks.findActive(studentId, now).stream().findFirst().ifPresent(block -> {           // R19
+            throw new BookingRuleException(StudentBlockService.blockedMessage(block));
+        });
         if (slot.isAtCollege(student.getHomeCollege())) {                                     // R1
             throw new BookingRuleException(CatalogService.OWN_COLLEGE_MESSAGE);
         }

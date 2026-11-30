@@ -113,15 +113,19 @@ Each phase ends with a working app and a Git commit. Don't start a phase until t
 - [x] Tests: `LabRemovalTest` (7), plus a domain test for `cancelWithReason`. 136 tests in total, all passing
 - [x] Browser, phone and MySQL checks, plus screenshots and README, done together with Phase 12
 
-## Phase 12: Student reports and blocking (planned, D-28 to D-31)
+## Phase 12: Student reports and blocking (done, D-28 to D-31)
 
-- [ ] Flyway `V4`: `student_reports` and `student_blocks`
-- [ ] College: a **Report** button on past approved bookings at its labs, a report form (category and description), and a "My reports" list with status (R17)
-- [ ] Main admin: a Reports inbox (Open first). The student's record shows every booking, report and block across colleges.
-- [ ] Main admin: Dismiss a report, Block a student (reason plus an optional end date), Unblock (R18, R20)
-- [ ] Blocking cancels upcoming bookings with a reason and returns seats, locked like cancel (R19, D-29)
-- [ ] Student: a red notice on home and slot pages with the admin's reason and end date. Booking is refused on the server (R19, R21).
-- [ ] Tests, a MySQL check, a browser and phone check, screenshots, README update, then commit and push
+- [x] Flyway `V4`: `student_reports` (one per booking) and `student_blocks` (history kept)
+- [x] College: a **Report student** button on approved bookings whose session has started, a report form (category and description), and a "Reports" list with the admin's decision (R17)
+- [x] Main admin: a Reports inbox (Open first, with a navbar badge). The student record shows every booking, report and block across colleges.
+- [x] Main admin: Dismiss a report (optional note), Block a student (reason plus an optional last day), Unblock (R18, R20)
+- [x] Blocking locks the student, then their slots, then their bookings (D-32). It cancels upcoming bookings with a reason and returns seats (R19, D-29).
+- [x] Booking locks the student first, so a student can't book while being blocked
+- [x] Student: a red notice on every page with only the admin's reason and the end date. Book buttons show "Blocked", and the server refuses bookings (R19, R21).
+- [x] Bug found on MySQL and fixed: `TIMESTAMP` rounds to whole seconds, so a fresh block briefly looked inactive. A block now counts as active from creation, and a regression test covers it.
+- [x] Tests: `ReportsAndBlocksTest` (14). 149 tests in total, 93.2% line coverage
+- [x] Full check on MySQL (port 8082) for Phases 9–12: 19 of 19 checks pass, including a double-click giving 1 booking. All 19 pages fit at 390px. 25 new screenshots. The test data was removed and the counts verified against a snapshot taken beforehand.
+- [x] README rewritten for three roles and 21 rules
 
 ## Phase 8: Documentation (done)
 

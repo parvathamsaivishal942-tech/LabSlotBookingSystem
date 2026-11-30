@@ -71,6 +71,12 @@
                                 Reject
                             </button>
                         </div>
+                        <!--/* R17: report a student once an approved session has started. One report per booking. */-->
+                        <th:block th:if="${r.reportable}">
+                            <span th:if="${reportedIds.contains(r.id)}" class="badge text-bg-secondary">Reported</span>
+                            <a th:unless="${reportedIds.contains(r.id)}" class="btn btn-sm btn-outline-warning"
+                               th:href="@{/college/reports/new(bookingId=${r.id})}">Report student</a>
+                        </th:block>
                     </td>
                 </tr>
                 </tbody>

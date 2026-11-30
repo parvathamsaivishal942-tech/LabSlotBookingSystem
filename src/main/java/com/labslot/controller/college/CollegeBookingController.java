@@ -19,6 +19,7 @@ import com.labslot.exception.RuleException;
 import com.labslot.security.AppUserDetails;
 import com.labslot.service.BookingService;
 import com.labslot.service.CollegeService;
+import com.labslot.service.ReportService;
 
 /** A college's booking requests for its own labs: list, approve, reject (D-24, R13, R14). */
 @Controller
@@ -29,10 +30,13 @@ public class CollegeBookingController {
 
     private final BookingService bookingService;
     private final CollegeService collegeService;
+    private final ReportService reportService;
 
-    public CollegeBookingController(BookingService bookingService, CollegeService collegeService) {
+    public CollegeBookingController(BookingService bookingService, CollegeService collegeService,
+            ReportService reportService) {
         this.bookingService = bookingService;
         this.collegeService = collegeService;
+        this.reportService = reportService;
     }
 
     @GetMapping
@@ -47,6 +51,7 @@ public class CollegeBookingController {
         model.addAttribute("statuses", BookingStatus.values());
         model.addAttribute("counts", bookingService.requestCountsForCollege(college.getId()));
         model.addAttribute("requests", bookingService.requestsForCollege(college.getId(), selected));
+        model.addAttribute("reportedIds", reportService.reportedBookingIds(college.getId()));
         return "college/bookings";
     }
 

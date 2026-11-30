@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Reports · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="h3 fw-semibold mb-0">Reports</h1>
+            <p class="text-muted mb-0">Colleges report students here. Open one to see the student's full record and decide.</p>
+        </div>
+        <ul class="nav nav-pills">
+            <li class="nav-item" th:each="s : ${ {'OPEN','ACTION_TAKEN','DISMISSED','ALL'} }">
+                <a class="nav-link" th:classappend="${filter == s} ? 'active'"
+                   th:attr="aria-current=${filter == s} ? 'page'"
+                   th:href="@{/admin/reports(status=${s})}"
+                   th:text="${s == 'OPEN' ? 'Open' : (s == 'ACTION_TAKEN' ? 'Blocked' : (s == 'DISMISSED' ? 'Dismissed' : 'All'))}">Open</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(reports)}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Reported by</th>
+                    <th scope="col">What happened</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reports}">
+                    <td>
+                        <div th:text="${r.studentName}">Priya Sharma</div>
+                        <div class="text-muted small" th:text="${r.studentCollege}">CMR Engineering College</div>
+                    </td>
+                    <td>
+                        <div th:text="${r.reportingCollege}">Example Institute of Technology</div>
+                        <div class="text-muted small" th:text="|${r.labName}, ${#temporals.format(r.slotDate, 'd MMM yyyy')}|">Physics Lab, 5 Dec 2026</div>
+                    </td>
+                    <td th:text="${r.category.label}">Misbehaviour</td>
+                    <td><span th:replace="~{fragments/report-status :: badge(${r.status})}"></span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm" th:classappend="${r.open} ? 'btn-primary' : 'btn-outline-secondary'"
+                           th:href="@{/admin/reports/{id}(id=${r.id})}" th:text="${r.open} ? 'Review' : 'View'">Review</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(reports)}">
+        <div class="card-body text-muted" th:if="${filter == 'OPEN'}">No reports are waiting. When a college reports a student, it appears here.</div>
+        <div class="card-body text-muted" th:unless="${filter == 'OPEN'}">No reports with this status.</div>
+    </div>
+</main>
+</body>
+</html>

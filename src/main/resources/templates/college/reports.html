@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Reports · LabSlot</title>
+</head>
+<body>
+<main class="container py-4">
+    <div th:replace="~{fragments/flash :: messages}"></div>
+
+    <h1 class="h3 fw-semibold mb-1">Reports you sent</h1>
+    <p class="text-muted mb-4">
+        To report a student, open an approved booking whose session has started on the
+        <a th:href="@{/college/bookings(status='APPROVED')}">Requests</a> page.
+    </p>
+
+    <div class="card" th:unless="${#lists.isEmpty(reports)}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Session</th>
+                    <th scope="col">What happened</th>
+                    <th scope="col">Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reports}">
+                    <td>
+                        <div th:text="${r.studentName}">Priya Sharma</div>
+                        <div class="text-muted small" th:text="${r.studentCollege}">CMR Engineering College</div>
+                    </td>
+                    <td>
+                        <div th:text="${r.labName}">Physics Lab</div>
+                        <div class="text-muted small" th:text="${#temporals.format(r.slotDate, 'EEE d MMM yyyy')}">Fri 5 Dec 2026</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${r.category.label}">Misbehaviour</div>
+                        <div class="text-muted small text-break" th:text="${r.description}">Details</div>
+                    </td>
+                    <td><span th:replace="~{fragments/report-status :: badge(${r.status})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(reports)}">
+        <div class="card-body text-muted">You haven't reported anyone. Reports you send will appear here with the admin's decision.</div>
+    </div>
+</main>
+</body>
+</html>

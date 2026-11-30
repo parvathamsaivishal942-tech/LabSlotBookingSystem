@@ -52,7 +52,8 @@
                     <td class="text-end">
                         <span th:if="${s.requestedByMe}" class="badge text-bg-warning">You requested this</span>
                         <button th:if="${!s.requestedByMe and s.full}" type="button" class="btn btn-sm btn-secondary" disabled>Full</button>
-                        <form th:if="${!s.requestedByMe and !s.full}" th:action="@{/slots/{id}/book(id=${s.id})}" method="post" class="m-0">
+                        <button th:if="${!s.requestedByMe and !s.full and studentBlock != null}" type="button" class="btn btn-sm btn-secondary" disabled>Blocked</button>
+                        <form th:if="${!s.requestedByMe and !s.full and studentBlock == null}" th:action="@{/slots/{id}/book(id=${s.id})}" method="post" class="m-0">
                             <input type="hidden" name="labId" th:value="${lab.id}">
                             <button type="submit" class="btn btn-sm btn-primary">Book</button>
                         </form>

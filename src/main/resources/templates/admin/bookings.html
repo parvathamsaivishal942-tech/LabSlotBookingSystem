@@ -40,7 +40,7 @@
                 <tbody>
                 <tr th:each="r : ${requests}">
                     <td>
-                        <div th:text="${r.studentName}">Priya Sharma</div>
+                        <a th:href="@{/admin/students/{id}(id=${r.studentId})}" th:text="${r.studentName}">Priya Sharma</a>
                         <div class="text-muted small" th:text="${r.studentCollege}">CMR Engineering College</div>
                     </td>
                     <td>

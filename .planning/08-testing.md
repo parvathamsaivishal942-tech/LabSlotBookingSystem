@@ -1,6 +1,6 @@
 # Testing
 
-**101 tests, all passing. Coverage is 94.4% of lines and 78% of branches** (JaCoCo, 2026-11-29).
+**149 tests, all passing. Coverage is 93.2% of lines and 78.7% of branches** (JaCoCo, 2026-11-30).
 
 - Run the tests: `.\mvnw.cmd test`
 - Run the tests and build a coverage report: `.\mvnw.cmd verify`, then open `target/site/jacoco/index.html`
@@ -55,3 +55,28 @@ These checks need a real browser or real MySQL. They were run on 2026-11-29 agai
 
 - MySQL-specific locking in automated tests. H2 locks differently, so the double-click check above was done by hand on MySQL.
 - Automated visual regression. Screenshots in `docs/screenshots/` were checked by eye.
+
+## Added in Phases 9–12 (2026-11-30)
+
+| Class | Tests | What it proves |
+|---|---|---|
+| `domain/CollegeTest` | 4 | College approval flow. Moves that aren't allowed are refused (D-25). |
+| `controller/CollegeAccountsTest` | 12 | College registration. A pending college can't log in, and only the account owner learns why. Admin approve, reject, suspend and reactivate. R12. Access between the three roles. |
+| `controller/CollegePagesTest` | 11 | A college decides only its own requests (R13, R14). Own labs and slots. A suspended college is locked out. |
+| `service/LabRemovalTest` | 7 | Delete versus archive (R15, R16). Cancel reasons. Archived labs hidden and unbookable. Who can remove. |
+| `service/ReportsAndBlocksTest` | 14 | Report rules (R17). Dismiss. Block cancels bookings and closes the report (R18, R19). Timed blocks end (R20). Students see only the reason (R21). A rounding regression test. |
+
+### Manual check on MySQL and in Edge, all of Phases 9–12 (2026-11-30)
+
+This ran on port 8082, so it couldn't touch a copy of the app running on 8081. Before the run, I took a snapshot of the database counts. All test data was removed afterwards, and the counts matched the snapshot exactly.
+
+- **19 of 19 checks passed:**
+  - college registration, and the Pending tab
+  - student bookings, and a **double-click giving exactly 1 booking**
+  - the college approves, reports, and adds a lab and a slot
+  - the admin blocks: 3 bookings cancelled and the report marked as acted on
+  - the student sees only the reason, and Book shows "Blocked"
+  - unblock, then the student books again
+  - the admin removes a lab: archived, 1 booking cancelled with a reason, and the lab hidden from students
+- **All 19 pages fit at 390px**, including every college, report and student-record page.
+- **Bug found and fixed:** MySQL `TIMESTAMP` rounds to whole seconds, so a block created at x.7s was stored as the next second and looked inactive for up to half a second. The fix: a block is active from creation, and startsAt is no longer compared. Covered by `aBlockIsActiveImmediatelyEvenIfItsStoredStartRoundedUp`.
