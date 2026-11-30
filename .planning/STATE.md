@@ -36,7 +36,7 @@ Rules R10 (no approving after the slot starts) and R11 (no overlapping slots) we
 
 - Open a **new** terminal so it picks up the environment variables, then run `.\mvnw.cmd spring-boot:run` and open http://localhost:8081.
 - Easiest start on Windows: `.\run-dev.cmd`. It loads the saved `LABSLOT_*` variables itself.
-- Admin login: `admin@labslot.local`. The password is in the Windows user environment variable `LABSLOT_ADMIN_PASSWORD`. To see it, run `[Environment]::GetEnvironmentVariable('LABSLOT_ADMIN_PASSWORD','User')`.
+- Admin login: the email and password saved in the Windows user environment variables `LABSLOT_ADMIN_EMAIL` and `LABSLOT_ADMIN_PASSWORD` (changed by the user on 2026-11-30). Personal details are deliberately not written here, because the repo is public.
 - Sample college logins: `labs@cmr.local`, `labs@example.local` and `labs@kmit.local`. The shared password is in `LABSLOT_COLLEGE_PASSWORD` (set 2026-11-29).
 - Tests: `.\mvnw.cmd test`. Tests plus coverage: `.\mvnw.cmd verify`.
 
